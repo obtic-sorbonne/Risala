@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risala-Scribe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
+<style>
+:root{--bg:#F6F5F1;--card:#FFFFFF;--line:#E2E0D8;--line2:#C9C7BF;--ink:#1F1E1B;--ink2:#3D3D3A;--muted:#5C5A55;--accent:#1D4ED8;--accentDark:#1E3A8A;--okBg:#E3F2E8;--ok:#1E6B3A;--warnBg:#FDF0D5;--warn:#8A4B00;--errBg:#FCE8E6;--err:#B42318;--chip:#ECEAE4;
+  --full:#CFE3C3;--fullB:#8FB57C;--maj:#F5E6A8;--majB:#C9A227;--none:#F3C2AE;--noneB:#C4573A;
+  --arabic:Amiri,"Noto Naskh Arabic","Traditional Arabic","Geeza Pro","Arabic Typesetting","Times New Roman",serif}
+*{box-sizing:border-box}
+html{overflow-y:scroll;scrollbar-gutter:stable}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,textarea,select{font-family:inherit;font-size:13px}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.barIn{max-width:1440px;margin:0 auto;padding:8px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.wrap{max-width:1440px;margin:0 auto;padding:18px 28px 40px;display:flex;flex-direction:column;gap:14px}
+.brand{font-weight:700;font-size:16px;background:none;border:none;cursor:pointer;color:var(--ink);padding:8px 10px 8px 0}
+.brand:hover{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.nav{padding:8px 12px;border-radius:8px;border:1px solid transparent;background:none;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500;line-height:20px}
+.nav.on{background:var(--card);border-color:var(--line);color:var(--ink)}
+.nav .n{display:inline-flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;background:var(--chip);color:var(--ink2);font-size:12px;margin-right:6px}
+.nav.on .n{background:var(--accent);color:#fff}
+.sep{width:1px;height:20px;background:var(--line2);margin:0 6px;align-self:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.chip{display:inline-flex;align-items:center;padding:4px 10px;border-radius:6px;background:var(--chip);color:var(--ink2);font-size:12px;white-space:nowrap}
+.chip.ok{background:var(--okBg);color:var(--ok)}.chip.warn{background:var(--warnBg);color:var(--warn)}.chip.bad{background:var(--errBg);color:var(--err)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.muted{color:var(--muted);font-size:12px}
+h1{margin:0;font-size:22px;font-weight:600}h2{margin:0;font-size:15px;font-weight:600}
+.btn{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--ink2);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--ink2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:var(--accentDark)}
+.btn.outline{border-color:var(--accent);color:var(--accent)}
+.btn:disabled{background:#EFEEEA;border-color:#E2E0D8;color:#9B9890;cursor:not-allowed}
+.small{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:#fff;cursor:pointer;font-size:12px}
+label.f,div.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+input[type=text],input[type=password],select,textarea{border:1px solid var(--line2);border-radius:8px;padding:0 10px;height:40px;background:#fff;color:var(--ink)}
+textarea{padding:10px;height:auto;line-height:1.6;resize:vertical}
+textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;padding:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{display:flex;flex-direction:column;gap:4px}.stat b{font-size:24px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th{text-align:left;font-weight:500;font-size:12px;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid #EFEDE7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scroll{overflow-x:auto}
+.toast{padding:10px 14px;border-radius:10px;background:var(--okBg);color:var(--ok);font-size:13px}
+.err{color:var(--err);font-size:12px}
+.slot{min-height:20px;display:flex;align-items:center;gap:8px}
+.result{flex:1;min-width:0;height:36px;line-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.result.ok{color:var(--ok);background:var(--okBg)}.result.bad{color:var(--err);background:var(--errBg)}
+.empty{text-align:center;padding:48px 16px;color:var(--muted)}
+.ar{font-family:var(--arabic);direction:rtl;font-size:18px;line-height:1.9}
+.sr{position:absolute;left:-9999px}
+details summary{cursor:pointer}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--chip);padding:1px 4px;border-radius:4px}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.cols{display:grid;align-items:stretch}
+.cols.three{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px}
+.ver{min-width:0;display:flex;flex-direction:column;gap:10px}
+.box{height:460px;box-sizing:border-box}
+.foot{min-height:28px;align-content:flex-start}
+textarea.edit{resize:none;display:block;width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:8px}
+.opt{min-width:38px;height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--ink2);cursor:pointer;font-weight:500}
+.opt.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt:disabled{cursor:default}.opt:disabled:not(.on){color:#9B9890}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--chip);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:900px){.grid3{grid-template-columns:minmax(0,1fr)}.cols.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="barIn">
+<div class="row">
+<button class="brand" id="brand" title="Back to start">Risala-Scribe</button>
+<nav aria-label="Workflow" id="mainNav"></nav>
+</div>
+<div class="row"><span class="chip" id="headChip" title="Role, pseudonym and corpus languages"></span><nav aria-label="Administration" id="adminNav"></nav></div>
+</div></header>
+<div class="wrap">
+<div id="toast"></div>
+<main id="view"></main>
+</div>
+
+<script>
+/* ========== Constants ========== */
+const APP = 'HTR-ObTIC', SCHEMA = 1;
+const FIELDS = ['sender_name', 'sender_place', 'date_sent', 'recipient_name', 'recipient_place', 'date_received', 'inmate_id'];
+const FIELD_LABELS = { sender_name: 'Sender', sender_place: 'Sending place', date_sent: 'Date sent', recipient_name: 'Recipient', recipient_place: 'Receiving place', date_received: 'Date received', inmate_id: 'Inmate ID' };
+const PAGE_TYPES = { ENV: 'Envelope', CONT: 'Content', DOC: 'Document' };
+const LANGS = { ar: 'Arabic', fr: 'French', en: 'English' };
+const SLOTS = ['m1', 'm2', 'm3'];
+const DEFAULT_READERS = [
+  { slot: 'm1', family: 'Claude', providerType: 'openrouter', modelId: 'anthropic/claude-haiku-5.5', priceIn: '', priceOut: '' },
+  { slot: 'm2', family: 'Qwen', providerType: 'openrouter', modelId: 'qwen/qwen3.7-flash', priceIn: '', priceOut: '' },
+  { slot: 'm3', family: 'Gemini', providerType: 'openrouter', modelId: 'google/gemini-omni-1.2-flash', priceIn: '', priceOut: '' },
+  { slot: 'j', family: 'Judge', providerType: 'openrouter', modelId: '', priceIn: '', priceOut: '' }];
+const STATUS = { transcribing: ['Transcribing…', 'chip'], failed: ['AI failed', 'chip bad'], 'to-evaluate': ['To evaluate', 'chip'], adapting: ['To adapt', 'chip warn'], done: ['Validated', 'chip ok'] };
+
+/* Default prompt: Transcriber's, translated into English, with {page_instruction} and {filename} as variables. */
+const DEFAULT_PROMPT = {
+  template: `You are an expert in palaeography and in the archiving of historical documents (Larzac internment camp, 1961-1962), correspondence in Arabic and French.
+Analyse this image (file name: {filename}). {page_instruction}
+
+Normalisation rules: first letter uppercase, the rest lowercase, for proper names and places (e.g. "Larzac", "Mohamed Ali"). Do NOT apply this rule to the "transcription" field, which must stay faithful to the original.
+Dates in YYYY-MM-DD format (ISO).
+If a piece of information is absent or illegible, leave the empty string "".
+IMPORTANT: reply ONLY with the raw JSON, without markdown tags, without \`\`\`json, without any text before or after.
+
+Expected JSON schema:
+{
+  "sender_name": "",
+  "sender_place": "",
+  "date_sent": "",
+  "recipient_name": "",
+  "recipient_place": "",
+  "date_received": "",
+  "inmate_id": "",
+  "transcription": ""
+}`,
+  ENV: `This is an envelope (front or back). Look first for: sender_name, sender_place, recipient_name, recipient_place, date_sent (postmark), date_received (reception stamp on the back), inmate_id (administrative stamp). If legible handwritten text appears on the envelope, put it in "transcription"; otherwise leave this field empty.`,
+  CONT: `This is a handwritten content page (body of the letter). Focus on a complete, faithful, word-for-word transcription of ALL the visible handwritten text, in the natural reading order. If clues of date or place appear in the text (header, opening formula), also put them in sender_place / date_sent.`,
+  DOC: `This is an attached administrative document. Look only for inmate_id (registration number) if visible. Leave the other fields empty unless the information is clearly and explicitly present.`
+};
+/* Former French default (prompt-1.0): installations still using it are moved to the English one, as a new version. */
+const FRENCH_PROMPT = {
+  template: `Tu es un expert en paléographie et en archivage de documents historiques (camp d'internement du Larzac, 1961-1962), correspondance en arabe et en français.
+Analyse cette image (nom de fichier : {filename}). {page_instruction}
+
+Règles de normalisation : première lettre en majuscule, reste en minuscules pour les noms propres et les lieux (ex: "Larzac", "Mohamed Ali"). N'applique PAS cette règle au champ "transcription", qui doit rester fidèle à l'original.
+Dates au format AAAA-MM-JJ (ISO).
+Si une information est absente ou illisible, laisse la chaîne vide "".
+IMPORTANT : réponds UNIQUEMENT avec le JSON brut, sans balises markdown, sans \`\`\`json, sans aucun texte avant ou après.
+
+Schéma JSON attendu :
+{
+  "sender_name": "",
+  "sender_place": "",
+  "date_sent": "",
+  "recipient_name": "",
+  "recipient_place": "",
+  "date_received": "",
+  "inmate_id": "",
+  "transcription": ""
+}`,
+  ENV: `Il s'agit d'une enveloppe (recto ou verso). Cherche en priorité : sender_name, sender_place, recipient_name, recipient_place, date_sent (cachet postal), date_received (cachet de réception au dos), inmate_id (tampon administratif). Si du texte manuscrit lisible figure sur l'enveloppe, reporte-le dans "transcription", sinon laisse ce champ vide.`,
+  CONT: `Il s'agit d'une page manuscrite de contenu (corps de la lettre). Concentre-toi sur une transcription intégrale, fidèle et mot à mot de TOUT le texte manuscrit visible, dans l'ordre naturel de lecture. Si des indices de date ou de lieu apparaissent dans le texte (en-tête, formule d'ouverture), reporte-les aussi dans sender_place / date_sent.`,
+  DOC: `Il s'agit d'un document administratif joint. Cherche uniquement inmate_id (numéro de matricule) si visible. Laisse les autres champs vides sauf si l'information est clairement et explicitement présente.`
+};
+/* Default prompt for models in plain-text mode (OCR models that do not return JSON); editable for each model in Settings. */
+const OCR_PROMPT = 'Transcribe all the text visible in this image, word for word, in its original script and language, in natural reading order. Return only the text, with no comment.';
+/* Repetition loops are a known failure of vision-language models: a run of 5 or more identical chunks at the end of the text is cut back to one. */
+function trimLoop(text) {
+  const t = String(text || '');
+  for (let len = 1; len <= 80 && t.length >= len * 5; len++) {
+    const unit = t.slice(-len); let n = 1, end = t.length - len;
+    while (end - len >= 0 && t.slice(end - len, end) === unit) { n++; end -= len; }
+    if (n >= 5 && unit.trim()) return { text: (t.slice(0, end) + unit).trim(), loop: n };
+  }
+  return { text: t, loop: 0 };
+}
+const PROMPT_FIELDS = [['template', 'Prompt (all page types)', 20], ['ENV', '{page_instruction} for an Envelope (ENV)', 4], ['CONT', '{page_instruction} for a Content page (CONT)', 4], ['DOC', '{page_instruction} for a Document (DOC)', 3]];
+const PROMPT_VARS = ['filename', 'page_instruction', 'page_type', 'language', 'folder_id', 'letter_id'];
+
+/* ========== State ========== */
+let S;
+function fixSettings(st) {
+  st = st || {};
+  /* An empty Model ID (installations made before these defaults) takes the default model. */
+  st.readers = DEFAULT_READERS.map((d, i) => { const o = Object.assign({}, d, (st.readers || [])[i] || {}, { slot: d.slot, family: d.family }); if (!o.modelId) { o.modelId = d.modelId; o.providerType = d.providerType; } return o; });
+  if (!st.role) st.role = 'admin';
+  if (st.pseudonym === undefined) st.pseudonym = '';
+  if (!st.batchSeq) st.batchSeq = 0;
+  if (!st.installId) st.installId = Math.random().toString(36).slice(2, 8);
+  if (typeof st.anonymize !== 'boolean') st.anonymize = false;
+  if (!LANGS[st.corpusLang]) st.corpusLang = 'ar';
+  if (typeof st.temperature !== 'number') st.temperature = 0.1; /* Transcriber's value: low, for a faithful reading */
+  if (typeof st.repeatPenalty !== 'number') st.repeatPenalty = 1.1; /* Ollama only: discourages repetition loops; 1 = off */
+  st.readers.forEach(m => { m.role = m.slot === 'j' ? 'Judge' : 'Generator'; });
+  if (!st.prompt) st.prompt = { version: 'prompt-1.0', texts: Object.assign({}, DEFAULT_PROMPT), history: [] };
+  else if (Object.keys(FRENCH_PROMPT).every(k => st.prompt.texts[k] === FRENCH_PROMPT[k])) { /* still the former French default: switch to English as a new version */
+    const v = 'prompt-1.' + (st.prompt.history.length + 1);
+    st.prompt.texts = Object.assign({}, DEFAULT_PROMPT); st.prompt.version = v; st.prompt.history.push({ version: v, date: new Date().toISOString(), texts: Object.assign({}, DEFAULT_PROMPT), note: 'English translation of the default prompt' });
+  }
+  return st;
+}
+function uiDefaults() {
+  return { view: 'home', current: null, homeTab: 'all', toast: '', err: '', confirmWipe: false, confirmDel: null, testMsg: {}, testFull: {}, promptDraft: null, promptErr: '', promptOpen: false, newPages: [], dragOver: false, pair: 'Auto', judging: {}, judgeErr: {}, yourErr: '' };
+}
+
+/* ========== Storage: IndexedDB, falls back to localStorage, then memory ==========
+   The state (settings + pages) is saved under "state"; each image under "img:<uid>",
+   so that autosave does not rewrite the images. localStorage cannot hold the images. */
+const DB_NAME = 'htr-obtic', STORE = 'kv', LS_STATE = 'htr-obtic-state', LS_KEYS = 'htr-obtic-keys';
+let STORAGE = 'indexeddb', dbHandle = null;
+const IMAGES = new Map(); /* uid -> { api:{data,mime,w,h}, view:{data,mime,w,h} } (base64 without prefix) */
+function openDb() {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('IndexedDB unavailable'));
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+function dbReq(mode, fn) {
+  return new Promise((res, rej) => { const tx = dbHandle.transaction(STORE, mode); const q = fn(tx.objectStore(STORE)); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+}
+function snapshot() { return { schema: SCHEMA, app: APP, savedAt: new Date().toISOString(), seq: S.seq, settings: S.settings, pages: S.pages }; }
+async function loadData() {
+  try { dbHandle = await openDb(); return (await dbReq('readonly', st => st.get('state'))) || null; }
+  catch (e) {
+    try { STORAGE = 'local'; const raw = localStorage.getItem(LS_STATE); return raw ? JSON.parse(raw) : null; }
+    catch (e2) { STORAGE = 'memory'; return null; }
+  }
+}
+async function persist() {
+  const data = snapshot();
+  try {
+    if (STORAGE === 'indexeddb') await dbReq('readwrite', st => st.put(data, 'state'));
+    else if (STORAGE === 'local') localStorage.setItem(LS_STATE, JSON.stringify(data));
+  } catch (e) { STORAGE = STORAGE === 'indexeddb' ? 'local' : 'memory'; if (STORAGE === 'local') persist(); renderNav(); }
+}
+let saveTimer = null;
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(persist, 200); }
+async function putImage(uid, img) {
+  IMAGES.set(uid, img);
+  if (STORAGE === 'indexeddb') { try { await dbReq('readwrite', st => st.put(img, 'img:' + uid)); } catch (e) { /* kept in memory */ } }
+}
+async function getImage(uid) {
+  if (IMAGES.has(uid)) return IMAGES.get(uid);
+  if (STORAGE !== 'indexeddb') return null;
+  const img = await dbReq('readonly', st => st.get('img:' + uid)); if (img) IMAGES.set(uid, img); return img || null;
+}
+async function deleteImage(uid) { IMAGES.delete(uid); if (STORAGE === 'indexeddb') { try { await dbReq('readwrite', st => st.delete('img:' + uid)); } catch (e) { /* ignore */ } } }
+async function clearAll() {
+  IMAGES.clear();
+  if (STORAGE === 'indexeddb') await dbReq('readwrite', st => st.clear());
+  else if (STORAGE === 'local') { try { localStorage.removeItem(LS_STATE); } catch (e) { /* ignore */ } }
+}
+async function backupData() {
+  const images = {};
+  for (const p of S.pages) { const img = await getImage(p.uid); if (img) images[p.uid] = img; }
+  return Object.assign(snapshot(), { images });
+}
+async function applyData(d) {
+  S.seq = d.seq || 0; S.pages = Array.isArray(d.pages) ? d.pages : [];
+  S.settings = fixSettings(Object.assign({}, d.settings || {}));
+}
+function loadKeys() { try { return JSON.parse(localStorage.getItem(LS_KEYS) || '{}'); } catch (e) { return {}; } }
+function saveKeys() { if (!S.keysSaved) return; try { localStorage.setItem(LS_KEYS, JSON.stringify(S.keys)); } catch (e) { /* keys stay in memory */ } }
+function keysStored() { try { return !!localStorage.getItem(LS_KEYS); } catch (e) { return false; } }
+async function boot() {
+  S = Object.assign(uiDefaults(), { seq: 0, pages: [], settings: fixSettings({}), keys: loadKeys(), keysSaved: keysStored() });
+  const d = await loadData();
+  if (d && d.schema && d.app === APP) { await applyData(d); if (S.settings.roleChosen === undefined) S.settings.roleChosen = true; }
+  else S.settings.roleChosen = false;
+  try { const d = JSON.parse(localStorage.getItem('htr-obtic-drafts') || '{}'); S.pages.forEach(p => { if (d[p.uid] && p.status === 'adapting') { p.edit = d[p.uid].edit; p.finalSide = d[p.uid].finalSide; } }); localStorage.removeItem('htr-obtic-drafts'); } catch (e) { /* none */ }
+  /* Pages made with the earlier three-reader version: A and B are the first two readings; statuses renamed as in CEFR-ObTIC. */
+  const OLD = { 'to-review': 'to-evaluate', 'to-validate': 'to-evaluate', validated: 'done' };
+  S.pages.forEach(p => { p.runs = p.runs || {}; if (!p.pair) { const done = SLOTS.filter(s => (p.runs[s] || {}).status === 'done'), any = SLOTS.filter(s => p.runs[s]); p.pair = done.concat(any.filter(s => !done.includes(s)), SLOTS.filter(s => !any.includes(s))).slice(0, 2); }
+    if (OLD[p.status]) { if (p.status === 'validated' && p.validation && !p.validation.finalSide) { p.status = 'to-evaluate'; delete p.validation; } else p.status = OLD[p.status]; }
+    delete p.draft; p.ev = p.ev || { best: null, why: '' }; });
+  /* Readings still running when the page was closed are marked as interrupted. */
+  S.pages.forEach(p => { let hit = false; SLOTS.forEach(s => { const r = p.runs && p.runs[s]; if (r && (r.status === 'reading' || r.status === 'pending')) { Object.assign(r, { status: 'failed', error: 'interrupted: the page was closed during the reading' }); hit = true; } }); if (hit) updateStatus(p); });
+  render();
+}
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+
+/* ========== Models ========== */
+const PROVIDERS = {
+  openrouter: { label: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', kind: 'openai' },
+  anthropic: { label: 'Anthropic', url: 'https://api.anthropic.com/v1/messages', kind: 'anthropic' },
+  gemini: { label: 'Google Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent', kind: 'gemini' },
+  mistral: { label: 'Mistral API', url: 'https://api.mistral.ai/v1/chat/completions', kind: 'openai' },
+  openai: { label: 'OpenAI', url: 'https://api.openai.com/v1/chat/completions', kind: 'openai' },
+  compat: { label: 'OpenAI-compatible (vLLM)', url: 'http://localhost:8000/v1/chat/completions', kind: 'openai', keyOptional: true },
+  ollama: { label: 'Ollama (local)', url: 'http://localhost:11434/api/chat', kind: 'ollama' }
+};
+const FAMILY = { anthropic: 'Claude', google: 'Gemini', gemini: 'Gemini', mistralai: 'Mistral', mistral: 'Mistral', openai: 'GPT', qwen: 'Qwen', 'meta-llama': 'Llama', 'x-ai': 'Grok', deepseek: 'DeepSeek' };
+/* Model family, derived from the provider and the model ID. */
+function familyOf(m) {
+  const id = (m.modelId || '').trim().toLowerCase();
+  if (!id) return m.family;
+  if (m.providerType === 'openrouter') { const pre = id.split('/')[0]; return FAMILY[pre] || pre.charAt(0).toUpperCase() + pre.slice(1); }
+  if (m.providerType === 'ollama') { const k = ['llama', 'qwen', 'mistral', 'gemma', 'llava', 'minicpm'].find(k => id.includes(k)); return k ? k.charAt(0).toUpperCase() + k.slice(1) : id; }
+  return FAMILY[m.providerType] || id;
+}
+/* One call with one image. Returns the text, the raw answer, the tokens and the latency. */
+async function callModel(m, prompt, image, opts) {
+  opts = opts || {};
+  const P = PROVIDERS[m.providerType], key = S.keys[m.slot] || '', temperature = opts.temperature ?? 0.1;
+  if (!m.modelId) throw new Error('no model ID set in Settings');
+  if (P.kind !== 'ollama' && !P.keyOptional && !key) throw new Error('no API key set in Settings');
+  const dataUrl = 'data:' + image.mime + ';base64,' + image.data;
+  let url = (P.keyOptional && (m.baseUrl || '').trim()) || P.url, headers = { 'Content-Type': 'application/json' }, body;
+  if (P.kind === 'openai') {
+    if (key) headers.Authorization = 'Bearer ' + key;
+    const img = m.providerType === 'mistral' ? { type: 'image_url', image_url: dataUrl } : { type: 'image_url', image_url: { url: dataUrl } };
+    body = { model: m.modelId, temperature, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, img] }] };
+    if (opts.json && (m.providerType === 'mistral' || m.providerType === 'openai')) body.response_format = { type: 'json_object' };
+    if (opts.maxTokens) body.max_tokens = opts.maxTokens;
+    if (m.providerType === 'openrouter') { body.reasoning = { effort: 'low', exclude: true }; body.usage = { include: true }; } /* usage.cost: the amount actually charged */
+  } else if (P.kind === 'anthropic') {
+    headers['x-api-key'] = key; headers['anthropic-version'] = '2023-06-01'; headers['anthropic-dangerous-direct-browser-access'] = 'true';
+    body = { model: m.modelId, temperature, max_tokens: opts.maxTokens || 8000, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: image.mime, data: image.data } }, { type: 'text', text: prompt }] }] };
+  } else if (P.kind === 'gemini') {
+    url = P.url.replace('{model}', encodeURIComponent(m.modelId)); headers['x-goog-api-key'] = key;
+    body = { contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: image.mime, data: image.data } }] }], generationConfig: Object.assign({ temperature }, opts.json ? { responseMimeType: 'application/json' } : {}, opts.maxTokens ? { maxOutputTokens: opts.maxTokens } : {}) };
+  } else {
+    body = { model: m.modelId, stream: false, options: Object.assign({ temperature }, opts.repeatPenalty ? { repeat_penalty: opts.repeatPenalty } : {}, opts.maxTokens ? { num_predict: opts.maxTokens } : {}), messages: [{ role: 'user', content: prompt, images: [image.data] }] };
+    if (opts.json) body.format = 'json';
+  }
+  const t0 = performance.now();
+  let res;
+  try { res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error(P.kind === 'ollama' ? 'cannot reach Ollama (is it running with OLLAMA_ORIGINS=*?)' : P.keyOptional ? 'network or CORS error (cannot reach ' + url + ': is the vLLM server running?)' : 'network or CORS error (the browser could not reach ' + P.label + ')'); }
+  const raw = await res.text(); let data = null; try { data = JSON.parse(raw); } catch (e) { /* not JSON */ }
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ` + ((data && (data.error && (data.error.message || data.error) || data.message)) || raw.slice(0, 200)));
+  let text, tin = 0, tout = 0, returned = m.modelId, charged = null;
+  if (P.kind === 'openai') { const c = data.choices && data.choices[0]; text = c && c.message && c.message.content; const u = data.usage || {}; tin = u.prompt_tokens || 0; tout = u.completion_tokens || 0; returned = data.model || returned;
+    if (m.providerType === 'openrouter' && typeof u.cost === 'number') charged = u.cost;
+    if (Array.isArray(text)) text = text.map(x => x.text || '').join(''); }
+  else if (P.kind === 'anthropic') { text = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); const u = data.usage || {}; tin = u.input_tokens || 0; tout = u.output_tokens || 0; returned = data.model || returned; }
+  else if (P.kind === 'gemini') { const c = data.candidates && data.candidates[0]; text = c && c.content && (c.content.parts || []).map(x => x.text || '').join(''); const u = data.usageMetadata || {}; tin = u.promptTokenCount || 0; tout = u.candidatesTokenCount || 0; returned = data.modelVersion || returned; }
+  else { text = data.message && data.message.content; tin = data.prompt_eval_count || 0; tout = data.eval_count || 0; }
+  if (!text) {
+    const fin = P.kind === 'openai' && data.choices && data.choices[0] && data.choices[0].finish_reason;
+    throw new Error(fin === 'length' ? 'empty answer: token limit reached (reasoning model?)' : 'empty answer');
+  }
+  return { text: String(text).trim(), raw, latencyMs: Math.round(performance.now() - t0), returnedModel: returned, tokens: { in: tin, out: tout }, charged };
+}
+/* Prices of OpenRouter models, from its public model list (no key needed), in $ per million tokens. Loaded once per session. */
+let orPrices = null;
+async function openrouterPrice(id) {
+  if (!orPrices) {
+    const res = await fetch('https://openrouter.ai/api/v1/models'); if (!res.ok) throw new Error('HTTP ' + res.status);
+    const list = (await res.json()).data || []; orPrices = {};
+    list.forEach(x => { const p = x.pricing || {}, a = parseFloat(p.prompt), b = parseFloat(p.completion); if (!isNaN(a) && !isNaN(b)) orPrices[x.id] = { in: a * 1e6, out: b * 1e6 }; });
+  }
+  return orPrices[id] || null;
+}
+const fmtPrice = x => String(Number(x.toPrecision(4)));
+/* Fills the two price boxes of an OpenRouter reader, unless the user typed them. */
+async function fillPrices(i) {
+  const m = S.settings.readers[i];
+  if (m.providerType !== 'openrouter' || !m.modelId || ((m.priceIn || m.priceOut) && !m.priceAuto)) return;
+  try {
+    const pr = await openrouterPrice(m.modelId); if (!pr || S.settings.readers[i].modelId !== m.modelId) return;
+    Object.assign(m, { priceIn: fmtPrice(pr.in), priceOut: fmtPrice(pr.out), priceAuto: true }); save();
+  } catch (e) { /* prices stay as they are; the real cost is still recorded */ }
+}
+/* Cost of a call: the amount charged by OpenRouter when it gives it, otherwise tokens × the prices in Settings. */
+const callCost = (m, r) => typeof r.charged === 'number' ? r.charged : costOf(m, r.tokens);
+const costOf = (m, tokens) => { const a = parseFloat(m.priceIn), b = parseFloat(m.priceOut); return isNaN(a) || isNaN(b) || !tokens ? null : tokens.in / 1e6 * a + tokens.out / 1e6 * b; };
+/* A small white image with "OK" on it, to check that the model accepts images. */
+function testImage() {
+  const c = document.createElement('canvas'); c.width = 160; c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 160, 64); g.fillStyle = '#000'; g.font = 'bold 40px sans-serif'; g.fillText('OK', 46, 46);
+  return { mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] };
+}
+function shortError(msg) {
+  return /no API key/.test(msg) ? 'No key' : /no model ID/.test(msg) ? 'No model ID' : /HTTP 401|HTTP 403/.test(msg) ? 'Invalid key' : /HTTP 402/.test(msg) ? 'No credit'
+    : /image|vision|multimodal/i.test(msg) ? 'No image input (text-only model)' : /HTTP 404|not a valid model|No endpoints|not found/i.test(msg) ? 'Unknown model' : /HTTP 429/.test(msg) ? 'Rate limit'
+    : /network|CORS|reach/i.test(msg) ? 'Network error' : /empty answer/.test(msg) ? 'Empty answer' : (msg.match(/HTTP \d+/) || ['Error'])[0];
+}
+
+/* ========== Configuration: the four rows of Settings, with their API keys, saved to and loaded from a JSON file ========== */
+/* Shared format with the Adapt-CEFR interface (kind "models-config"): one entry per model row, in order —
+   the generators first, then the judge. Scribe's own fields (output mode, prompt, token limit) are extra keys,
+   ignored by an interface that does not use them. The earlier Scribe format ("readers", with slots) still loads. */
+const SHARED_FIELDS = [['providerType', 'provider'], ['modelId', 'modelId'], ['baseUrl', 'serverUrl'], ['priceIn', 'priceIn'], ['priceOut', 'priceOut'], ['output', 'output'], ['ocrPrompt', 'ocrPrompt'], ['maxTokens', 'maxTokens']];
+function llmSetFile() {
+  return { app: APP, kind: 'models-config', version: 1, saved: new Date().toISOString(), warning: 'This file contains API keys in clear text. Do not share it.',
+    temperature: S.settings.temperature, repeatPenalty: S.settings.repeatPenalty,
+    models: S.settings.readers.map(m => Object.assign({ role: m.role }, Object.fromEntries(SHARED_FIELDS.map(([k, f]) => [f, m[k] || ''])), { apiKey: S.keys[m.slot] || '', priceAuto: !!m.priceAuto })) };
+}
+/* Turns either format into rows with a slot: generators go to m1, m2, m3 in order, the judge to j. */
+function configRows(d) {
+  if (Array.isArray(d && d.models)) {
+    const gens = SLOTS.slice(); let n = 0;
+    return d.models.map(x => {
+      const slot = String((x && x.role) || '').toLowerCase() === 'judge' ? 'j' : gens[n++];
+      return slot ? Object.assign({ slot, apiKey: x.apiKey }, Object.fromEntries(SHARED_FIELDS.filter(([, f]) => x[f] !== undefined).map(([k, f]) => [k, x[f]]))) : null;
+    }).filter(Boolean);
+  }
+  const list = Array.isArray(d) ? d : d && Array.isArray(d.readers) ? d.readers : null;
+  return list ? list.map((x, i) => Object.assign({}, x, { slot: x.slot || S.settings.readers[i] && S.settings.readers[i].slot })) : null;
+}
+function applyLlmSet(d) {
+  const list = configRows(d);
+  if (!list || !list.length) throw new Error('no list of models');
+  const bad = list.find(x => x.providerType && !PROVIDERS[x.providerType]); if (bad) throw new Error('unknown provider "' + bad.providerType + '"'); /* checked first: nothing changes if one row is wrong */
+  let n = 0;
+  list.forEach(x => {
+    const m = S.settings.readers.find(r => r.slot === x.slot); if (!m) return;
+    SHARED_FIELDS.forEach(([k]) => { m[k] = x[k] !== undefined && x[k] !== null ? String(x[k]) : (k === 'providerType' ? m[k] : ''); });
+    m.priceAuto = false; n++;
+    if (x.apiKey !== undefined) { if (x.apiKey) S.keys[m.slot] = String(x.apiKey); else delete S.keys[m.slot]; }
+  });
+  if (d && typeof d.temperature === 'number' && d.temperature >= 0 && d.temperature <= 2) S.settings.temperature = d.temperature;
+  if (d && typeof d.repeatPenalty === 'number' && d.repeatPenalty >= 1 && d.repeatPenalty <= 2) S.settings.repeatPenalty = d.repeatPenalty;
+  S.testMsg = {}; S.testFull = {}; saveKeys();
+  return n;
+}
+
+/* ========== Prompt: versioned, {variables} filled per page ========== */
+const promptTexts = () => S.settings.prompt.texts;
+const promptVersion = () => S.settings.prompt.version;
+const fillPrompt = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (m, k) => vars[k] !== undefined ? vars[k] : m);
+function unknownVars(T) { const bad = new Set(); Object.values(T).forEach(x => (x.match(/\{(\w+)\}/g) || []).forEach(m => { if (!PROMPT_VARS.includes(m.slice(1, -1))) bad.add(m); })); return [...bad]; }
+function buildPrompt(page) {
+  const T = promptTexts(), vars = { filename: page.filename, page_type: PAGE_TYPES[page.pageType], language: LANGS[page.language], folder_id: page.folderId || '', letter_id: page.letterId || '' };
+  vars.page_instruction = fillPrompt(T[page.pageType], vars);
+  return { version: promptVersion(), text: fillPrompt(T.template, vars) };
+}
+function savePrompt(T) {
+  const bad = unknownVars(T);
+  if (bad.length) { S.promptErr = 'Unknown variable: ' + bad.join(', '); return false; }
+  if (PROMPT_FIELDS.some(([k]) => !T[k].trim())) { S.promptErr = 'No field may be empty.'; return false; }
+  const P = S.settings.prompt, v = 'prompt-1.' + (P.history.length + 1);
+  P.texts = Object.assign({}, T); P.version = v; P.history.push({ version: v, date: new Date().toISOString(), texts: Object.assign({}, T) });
+  S.promptDraft = Object.assign({}, T); S.promptErr = ''; return v;
+}
+
+/* ========== Helpers ========== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isAdmin = () => S.settings.role !== 'annotator';
+const cur = () => S.pages.find(p => p.id === S.current);
+function go(view, extra) { Object.assign(S, extra || {}); S.view = view; S.err = ''; S.confirmEmpty = false; render(); window.scrollTo(0, 0); }
+const pageName = p => p.letterId || p.filename.replace(/\.[^/.]+$/, '');
+
+/* ========== Header ========== */
+function renderNav() {
+  const chip = $('headChip');
+  chip.textContent = `${LANGS[S.settings.corpusLang]} corpus · ${isAdmin() ? 'Administrator' : 'Annotator'}${S.settings.pseudonym.trim() ? ' · ' + S.settings.pseudonym.trim() : ''}`;
+  chip.style.visibility = S.settings.roleChosen ? 'visible' : 'hidden';
+  if (!S.settings.roleChosen) { $('mainNav').innerHTML = ''; $('adminNav').innerHTML = ''; $('toast').innerHTML = ''; return; }
+  const steps = [['corpus', '1', 'Corpus'], ['evaluate', '2', 'Evaluate'], ['adapt', '3', 'Adapt']];
+  $('mainNav').innerHTML = `<button class="nav ${S.view === 'home' ? 'on' : ''}" data-go="home">Home</button>` + steps.map(s => `<button class="nav ${S.view === s[0] ? 'on' : ''}" data-go="${s[0]}"><span class="n">${s[1]}</span>${s[2]}</button>`).join('')
+    + (isAdmin() ? `<span class="sep" aria-hidden="true"></span><button class="nav ${S.view === 'analysis' ? 'on' : ''}" data-go="analysis">Analysis</button>` : '');
+  $('adminNav').innerHTML = [['settings', 'Settings'], ['guide', 'Guide']].map(s => `<button class="nav ${S.view === s[0] ? 'on' : ''}" data-go="${s[0]}">${s[1]}</button>`).join('');
+  const warn = STORAGE === 'memory' ? 'Data cannot be saved in this browser: it will be lost when the page closes. Save a backup in Settings.'
+    : STORAGE === 'local' ? 'This browser cannot use IndexedDB: page data is saved, but images are kept in memory only and are lost when the page closes. Use another browser, or save a backup in Settings.' : '';
+  $('toast').innerHTML = (warn ? `<div class="toast" role="alert" style="background:var(--errBg);color:var(--err)">${warn}</div>` : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
+}
+
+/* ========== First launch ========== */
+function viewWelcome() {
+  const card = (r, title, text) => `<button class="card" data-pickrole="${r}" aria-pressed="${S.settings.role === r}" style="text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;${S.settings.role === r ? 'outline:2px solid var(--accent);border-color:var(--accent);' : ''}"><b style="font-size:15px">${title}</b><span class="muted" style="font-size:13px;line-height:1.5">${text}</span></button>`;
+  return `<div style="max-width:760px;margin:24px auto;display:flex;flex-direction:column;gap:16px;width:100%">
+    <h1>Welcome to Risala-Scribe</h1><p class="muted" style="margin:0;font-size:13px">Set up this installation once. You can change these settings later in Settings.</p>
+    <div class="f">Your role<div class="grid2">${card('admin', 'Administrator', 'Sets up the models, imports the page images, runs the three LLMs, sends batches to the annotators and collects their results.')}${card('annotator', 'Annotator', 'Imports the batches received, reviews and validates each page, then sends the results back. No model or key needed.')}</div></div>
+    <div class="grid2"><label class="f">${isAdmin() ? 'Administrator' : 'Annotator'} pseudonym<input type="text" id="pseudonym" value="${esc(S.settings.pseudonym)}" placeholder="${isAdmin() ? 'admin-01' : 'annotator-01'}"></label>${isAdmin() ? `<label class="f">Corpus language<select id="corpusLang">${Object.entries(LANGS).map(([k, l]) => `<option value="${k}" ${S.settings.corpusLang === k ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="muted">One installation per language.</span></label>` : '<span class="muted" style="align-self:center;font-size:13px">The corpus language is set by the batch you import.</span>'}</div>
+    <div class="row"><span class="slot">${S.err ? `<span class="err">${esc(S.err)}</span>` : ''}</span><button class="btn primary" data-start="1" style="margin-left:auto">Start</button></div></div>`;
+}
+
+/* ========== Home ========== */
+function viewHome() {
+  const n = st => S.pages.filter(p => p.status === st).length;
+  /* Sorted by the column clicked; by default newest first, on the date the page was added. */
+  const so = S.homeSort || { key: 'added', dir: -1 };
+  const KEY = { doc: p => pageName(p), added: p => p.created || '', type: p => PAGE_TYPES[p.pageType], folder: p => p.folderId || '', lang: p => LANGS[p.language], batch: p => p.batch || '', choice: p => (p.ev && p.ev.best) || '', status: p => STATUS[p.status][0] };
+  const rows = S.pages.filter(p => S.homeTab === 'all' || p.status === S.homeTab)
+    .sort((a, b) => so.dir * String(KEY[so.key](a)).localeCompare(String(KEY[so.key](b)), undefined, { numeric: true }) || b.id - a.id);
+  const th = (k, label) => `<th><button data-hsort="${k}" title="Sort by ${label.toLowerCase()}" style="background:none;border:none;padding:0;cursor:pointer;font:inherit;color:${so.key === k ? 'var(--ink)' : 'inherit'};display:inline-flex;align-items:center;gap:4px">${label}<span aria-hidden="true" style="font-size:10px;opacity:${so.key === k ? 1 : .35}">${so.key === k ? (so.dir === 1 ? '▲' : '▼') : '↕'}</span></button></th>`;
+  const added = iso => { const d = new Date(iso || ''); if (isNaN(d)) return '—'; const z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+  const TONE = { done: ['var(--okBg)', 'var(--ok)', '#BFDFC9'], 'to-evaluate': ['var(--chip)', 'var(--ink2)', '#D6D3CA'], adapting: ['var(--warnBg)', 'var(--warn)', '#F1D9A6'] };
+  const card = (st, title) => { const [bg, fg, bd] = TONE[st]; return `<button class="card stat" data-htab="${st}" aria-pressed="${S.homeTab === st}" style="text-align:left;cursor:pointer;background:${bg};border-color:${bd};${S.homeTab === st ? 'outline:2px solid var(--accent);' : ''}"><span class="muted" style="color:${fg}">${title}</span><b style="color:${fg}">${n(st)}</b></button>`; };
+  return `<h1>Home</h1>
+  <div class="grid3">${card('done', 'Validated')}${card('to-evaluate', 'To evaluate')}${card('adapting', 'To adapt')}</div>
+  <div class="row between" style="min-height:32px"><span class="muted">${S.homeTab === 'all' ? 'All tasks' : 'Filtered: ' + STATUS[S.homeTab][0]}</span>${S.homeTab !== 'all' ? '<button class="small" data-htab="all">Show all</button>' : ''}</div>
+  <div class="card scroll" style="padding:0"><table style="min-width:760px"><colgroup><col style="width:17%"><col style="width:13%"><col style="width:9%"><col style="width:13%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:12%"><col style="width:14%"></colgroup><thead><tr>${th('doc', 'Document')}${th('added', 'Added')}${th('type', 'Type')}${th('folder', 'Folder')}${th('lang', 'Language')}${th('batch', 'Batch')}${th('choice', 'Choice')}${th('status', 'Status')}<th><span class="sr">Action</span></th></tr></thead><tbody>
+  ${rows.map(p => `<tr><td title="${esc(p.filename)}">${esc(pageName(p))}</td><td class="muted" style="font-size:13px" title="Date the page was added">${added(p.created)}</td><td>${PAGE_TYPES[p.pageType]}</td><td title="${esc(p.folderId || '')}">${p.folderId ? esc(p.folderId) : '—'}</td><td>${LANGS[p.language]}</td><td>${p.batch ? `<span class="chip">${p.batch}</span>` : '—'}</td><td>${(p.ev && p.ev.best) || '—'}</td>
+    <td>${statusCell(p)}</td><td style="text-align:right">${actionBtn(p)}</td></tr>`).join('') || `<tr><td colspan="9" class="muted">${S.pages.length ? 'No task here.' : isAdmin() ? 'No page yet: import images in Corpus.' : 'No page yet: import a batch in Corpus.'}</td></tr>`}
+  </tbody></table></div>`;
+}
+/* ========== Images: read, resize (1024 px for the APIs, 2048 px for the viewer) ========== */
+function resizeImage(img, max, quality) {
+  let w = img.naturalWidth, h = img.naturalHeight;
+  if (w > h) { if (w > max) { h = Math.round(h * max / w); w = max; } } else if (h > max) { w = Math.round(w * max / h); h = max; }
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h); /* white behind transparent PNGs */
+  return { mime: 'image/jpeg', data: c.toDataURL('image/jpeg', quality).split(',')[1], w, h };
+}
+function readImageFile(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { try { res({ api: resizeImage(img, 1024, 0.85), view: resizeImage(img, 2048, 0.85), thumb: resizeImage(img, 96, 0.7) }); } catch (e) { rej(e); } URL.revokeObjectURL(url); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('cannot read this image')); };
+    img.src = url;
+  });
+}
+/* Convention L{n}_{ENV|CONT|DOC}_{n}: Letter ID is the whole name without the extension, as in Transcriber. */
+function parseFilename(name) {
+  const base = name.replace(/\.[^/.]+$/, ''), m = base.match(/^(L\d+)[_-]?(ENV|CONT|DOC)[_-]?(\d+)?/i);
+  return m ? { letterId: base, letter: m[1].toUpperCase(), pageType: m[2].toUpperCase(), pageNum: m[3] || null } : null;
+}
+let npSeq = 0;
+function addFiles(files) {
+  const imgs = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(f.name));
+  if (!imgs.length) { S.toast = 'No image in the selection.'; render(); return; }
+  const last = S.newPages[S.newPages.length - 1];
+  imgs.forEach(f => {
+    const fn = parseFilename(f.name), np = { key: ++npSeq, filename: f.name, status: 'loading', pageType: fn ? fn.pageType : 'CONT', language: last ? last.language : S.settings.corpusLang, folderId: last ? last.folderId : '', letterId: fn ? fn.letterId : '', pageNum: fn ? fn.pageNum : null, parsed: !!fn };
+    S.newPages.push(np);
+    readImageFile(f).then(img => { np.img = img; np.status = 'ready'; }).catch(err => { np.status = 'error'; np.error = err.message; }).finally(() => { if (S.view === 'corpus') render(); });
+  });
+  S.toast = ''; render();
+}
+
+/* ========== Transcription: two generators per page (A and B), drawn in rotation, as in CEFR-ObTIC ========== */
+const readerReady = m => !!(m && m.modelId && (m.providerType === 'ollama' || PROVIDERS[m.providerType].keyOptional || S.keys[m.slot]));
+const readyGenerators = () => S.settings.readers.filter(m => m.role === 'Generator' && readerReady(m));
+const readerBySlot = slot => S.settings.readers.find(m => m.slot === slot);
+/* Pair for a new page: the least used pair of ready generators, and the A/B positions kept balanced. */
+function pickPair(choice) {
+  const gens = readyGenerators(); if (!gens.length) return null;
+  let pair = choice && choice !== 'Auto' ? choice.split('|').filter(s => gens.some(g => g.slot === s)) : null;
+  if (pair && pair.length === 1) return pair; /* one model chosen: version A only, B absent */
+  if (gens.length === 1) return [gens[0].slot];
+  if (!pair || pair.length !== 2) {
+    const use = {}; S.pages.filter(p => p.pair).forEach(p => { const k = [...p.pair].sort().join('|'); use[k] = (use[k] || 0) + 1; });
+    const pairs = []; for (let i = 0; i < gens.length; i++) for (let j = i + 1; j < gens.length; j++) pairs.push([gens[i].slot, gens[j].slot]);
+    const min = Math.min(...pairs.map(p => use[[...p].sort().join('|')] || 0)), cands = pairs.filter(p => (use[[...p].sort().join('|')] || 0) === min);
+    pair = cands[Math.floor(Math.random() * cands.length)];
+  }
+  const inA = s => S.pages.filter(p => p.pair && p.pair[0] === s).length, [x, y] = pair;
+  return inA(x) < inA(y) ? [x, y] : inA(y) < inA(x) ? [y, x] : (Math.random() < 0.5 ? [x, y] : [y, x]);
+}
+/* Model answer → the 8 fields. Tolerates ```json fences and text around the JSON; falls back on regular expressions. */
+function parseOutput(text) {
+  let t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
+  const norm = o => { const r = {}; FIELDS.concat('transcription').forEach(k => { const v = o[k]; r[k] = v === null || v === undefined ? '' : Array.isArray(v) ? v.join('\n') : String(v); }); return r; };
+  for (const cand of [t, (t.match(/\{[\s\S]*\}/) || [''])[0]]) { try { const o = JSON.parse(cand); if (o && typeof o === 'object' && !Array.isArray(o)) return { fields: norm(o), mode: 'json' }; } catch (e) { /* next */ } }
+  const o = {}; let found = 0;
+  FIELDS.concat('transcription').forEach(k => { const m = t.match(new RegExp('"' + k + '"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"', 's')); if (m) { found++; try { o[k] = JSON.parse('"' + m[1] + '"'); } catch (e) { o[k] = m[1].replace(/\\"/g, '"').replace(/\\n/g, '\n'); } } });
+  /* Unclosed transcription (answer cut off, often by a repetition loop): keep the text written so far. */
+  let loop = 0;
+  if (!o.transcription) { const m = t.match(/"transcription"\s*:\s*"([\s\S]*)$/); if (m) { const raw = m[1].replace(/"\s*\}?\s*$/, '').replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\'); const c = trimLoop(raw); if (c.text.trim()) { o.transcription = c.text; loop = c.loop; found++; } } }
+  return found ? { fields: norm(o), mode: 'regex', loop } : null;
+}
+const runOf = (p, side) => (p.runs || {})[p.pair[side === 'A' ? 0 : 1]] || {};
+/* A page read by one model only: version A, no version B. It goes through Evaluate and Adapt like the others. */
+const isSingle = p => !!p.pair && p.pair.length === 1;
+const bothDone = p => !!p.pair && runOf(p, 'A').status === 'done' && (isSingle(p) || runOf(p, 'B').status === 'done');
+const parsedOf = (p, side) => runOf(p, side).parsed || {};
+function updateStatus(p) {
+  if (!['transcribing', 'failed'].includes(p.status)) return;
+  const st = p.pair.map(s => (p.runs[s] || {}).status);
+  p.status = st.some(x => x === 'pending' || x === 'reading') ? 'transcribing' : bothDone(p) ? 'to-evaluate' : 'failed';
+}
+async function runReader(p, slot) {
+  const m = readerBySlot(slot), prev = p.runs[slot] || {};
+  const base = { family: familyOf(m), provider: PROVIDERS[m.providerType].label, modelId: m.modelId, attempts: (prev.attempts || 0) + 1 };
+  if (!readerReady(m)) { p.runs[slot] = Object.assign(base, { status: 'nokey', error: 'no model ID or API key in Settings' }); return; }
+  p.runs[slot] = Object.assign(base, { status: 'reading', date: new Date().toISOString() }); updateStatus(p); refreshLists();
+  try {
+    const img = await getImage(p.uid); if (!img) throw new Error('image not found in this browser');
+    const temperature = S.settings.temperature; base.temperature = temperature;
+    const repeatPenalty = m.providerType === 'ollama' && S.settings.repeatPenalty !== 1 ? S.settings.repeatPenalty : undefined; if (repeatPenalty) base.repeatPenalty = repeatPenalty;
+    const textMode = PROVIDERS[m.providerType].keyOptional && m.output === 'text'; /* OCR model: plain text, transcription only */
+    if (textMode) Object.assign(base, { promptMode: 'text', ocrPrompt: (m.ocrPrompt || '').trim() || OCR_PROMPT });
+    const r = await callModel(m, textMode ? base.ocrPrompt : p.prompt.text, img.api, { json: !textMode, temperature, repeatPenalty, maxTokens: textMode ? parseInt(m.maxTokens, 10) || undefined : undefined });
+    const cut = textMode ? trimLoop(r.text) : null; if (cut) base.loopTrimmed = cut.loop;
+    const parsed = textMode ? { fields: Object.assign(Object.fromEntries(FIELDS.map(f => [f, ''])), { transcription: cut.text }), mode: 'text' } : parseOutput(r.text);
+    if (parsed && parsed.loop) base.loopTrimmed = parsed.loop;
+    if (!parsed) throw Object.assign(new Error('the answer is not in the expected JSON format'), { raw: r.raw, text: r.text, r });
+    p.runs[slot] = Object.assign(base, { status: 'done', date: p.runs[slot].date, returnedModel: r.returnedModel, latencyMs: r.latencyMs, tokens: r.tokens, cost: callCost(m, r), costSource: typeof r.charged === 'number' ? 'charged' : 'estimate', text: r.text, raw: r.raw, parsed: parsed.fields, parseMode: parsed.mode });
+  } catch (err) {
+    p.runs[slot] = Object.assign(base, { status: 'failed', date: p.runs[slot].date, error: err.message }, err.r ? { raw: err.raw, text: err.text, tokens: err.r.tokens, cost: callCost(m, err.r), latencyMs: err.r.latencyMs } : {});
+  }
+}
+let queue = Promise.resolve();
+function transcribePage(p, slots) {
+  slots = slots || p.pair;
+  slots.forEach(s => { p.runs[s] = Object.assign({}, p.runs[s] || {}, { status: 'pending', error: '' }); });
+  p.judge = null; p.edit = null; updateStatus(p); save(); refreshLists();
+  queue = queue.then(async () => {
+    if (!S.pages.includes(p)) return; /* deleted meanwhile */
+    await Promise.all(slots.map(s => runReader(p, s)));
+    updateStatus(p); save(); queueJudge(p); refreshLists();
+  });
+  return queue;
+}
+const runCosts = p => SLOTS.map(s => (p.runs[s] || {}).cost).concat(p.judge && p.judge.runs ? p.judge.runs.map(r => r.cost) : []).filter(x => typeof x === 'number');
+const pageCost = p => { const c = runCosts(p); return c.length ? c.reduce((a, b) => a + b, 0) : null; };
+const fmtCost = c => c === null || c === undefined ? '—' : '$' + (c < 0.01 ? c.toFixed(4) : c.toFixed(3));
+/* Live updates without redrawing a form or a text being edited. */
+function refreshLists() {
+  if (S.view === 'corpus' && $('plist')) { $('plist').innerHTML = processedTable(); renderNav(); }
+  else if (S.view === 'home' || ((S.view === 'evaluate' || S.view === 'adapt') && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)))) render();
+}
+
+/* ========== LLM judge: looks at the image and the two transcriptions, says which one is closer (blind, temperature 0, both orders) ========== */
+const JUDGE_VERSION = 'judge-1.0';
+const judgeModel = () => S.settings.readers.find(m => m.role === 'Judge');
+const judgeReady = () => readerReady(judgeModel());
+const sideText = (p, side) => p.pageType === 'ENV' ? FIELDS.map(f => `${f}: ${runOf(p, side).parsed[f] || ''}`).join('\n') : runOf(p, side).parsed.transcription;
+function judgePrompt(p, x, y) {
+  return `You are an expert palaeographer of the Larzac internment camp correspondence (1961-1962), in Arabic and French. Compare the two ${p.pageType === 'ENV' ? 'readings of the envelope metadata' : 'transcriptions'} below with what is actually written in the image (${PAGE_TYPES[p.pageType].toLowerCase()}, ${LANGS[p.language]}).
+Judge only fidelity to the manuscript: missing, added or wrong words, names, places, dates and numbers. Ignore line breaks and spacing. Do not prefer the longer text for its length.
+Say which one is closer to the manuscript: "1", "2" or "equal".
+
+${p.pageType === 'ENV' ? 'Reading' : 'Transcription'} 1:
+<<<
+${x}
+>>>
+${p.pageType === 'ENV' ? 'Reading' : 'Transcription'} 2:
+<<<
+${y}
+>>>
+
+Reply with JSON only: {"better": "1" | "2" | "equal", "reason": "one short sentence"}`;
+}
+async function judgePage(p) {
+  const m = judgeModel(), img = await getImage(p.uid); if (!img) throw new Error('image not found in this browser');
+  const runs = [];
+  for (const [first, second] of [['A', 'B'], ['B', 'A']]) {
+    const r = await callModel(m, judgePrompt(p, sideText(p, first), sideText(p, second)), img.api, { json: true, temperature: 0 });
+    const j = JSON.parse((String(r.text).match(/\{[\s\S]*\}/) || ['{}'])[0]), b = String(j.better || '').toLowerCase();
+    if (!/1|2|equal/.test(b)) throw new Error('the judge did not answer 1, 2 or equal');
+    runs.push({ order: first + second, best: b.includes('1') ? first : b.includes('2') ? second : 'Equal', reason: j.reason || '', latencyMs: r.latencyMs, tokens: r.tokens, cost: callCost(m, r), returnedModel: r.returnedModel });
+  }
+  const consistent = runs[0].best === runs[1].best;
+  return { model: m.modelId, family: familyOf(m), version: JUDGE_VERSION, date: new Date().toISOString(), best: consistent ? runs[0].best : 'Equal', consistent, runs };
+}
+let judgeChain = Promise.resolve();
+function queueJudge(p) {
+  if (!isAdmin() || !judgeReady() || !bothDone(p) || isSingle(p) || p.judge || S.judging[p.id]) return;
+  S.judging[p.id] = true; delete S.judgeErr[p.id];
+  judgeChain = judgeChain.then(async () => {
+    try { if (S.pages.includes(p)) { p.judge = await judgePage(p); save(); } }
+    catch (err) { S.judgeErr[p.id] = err.message; }
+    delete S.judging[p.id]; refreshLists();
+  });
+}
+const judgeMissing = () => S.pages.filter(p => bothDone(p) && !isSingle(p) && !p.judge && !S.judging[p.id]);
+
+/* ========== 1 Corpus ========== */
+function viewCorpus() {
+  if (!isAdmin()) {
+    const got = [...new Set(S.pages.filter(p => p.batch).map(p => p.batch))];
+    return `<div class="row between"><h1>Corpus</h1>
+    <div class="row"><label class="btn" for="batchIn" style="display:inline-flex;align-items:center;cursor:pointer">Import a batch</label><input type="file" id="batchIn" accept=".json,application/json" class="sr">
+      <button class="btn" data-exportres="1">Export my results</button></div></div>
+    <p class="muted" style="margin:0;font-size:13px">${got.length ? 'Batches received: ' + got.join(', ') + '. ' : ''}Import the batch file sent by the administrator, evaluate and adapt each document, then export your results and send the file back.</p>
+    ${processedList()}`;
+  }
+  const nv = S.pages.filter(p => recordsOf(p).some(r => r.validation)).length, gens = readyGenerators();
+  const pairs = []; for (let i = 0; i < gens.length; i++) for (let j = i + 1; j < gens.length; j++) pairs.push([gens[i], gens[j]]);
+  return `<div class="row between"><h1>Corpus</h1>
+    <div class="row"><label class="btn ${S.newPages.length ? 'primary' : ''}" for="fileIn" style="display:inline-flex;align-items:center;cursor:pointer">Load a new document</label><input type="file" id="fileIn" accept="image/*" multiple class="sr">
+      <label class="btn" for="batchIn" style="display:inline-flex;align-items:center;cursor:pointer" title="Pages already read by the models (a batch file), ready to evaluate">Import a batch</label><input type="file" id="batchIn" accept=".json,application/json" class="sr">
+      <label class="f" style="flex-direction:row;align-items:center;gap:8px">Model pair<select id="pairSel" style="width:200px" title="Auto keeps the pairs and the A/B positions balanced">${['<option value="Auto">Auto (next in rotation)</option>'].concat(pairs.map(([a, b]) => `<option value="${a.slot}|${b.slot}">${esc(familyOf(a))} vs ${esc(familyOf(b))}</option>`), gens.map(g => `<option value="${g.slot}">${esc(familyOf(g))} only (no B)</option>`)).join('').replace(`value="${S.pair}"`, `value="${S.pair}" selected`)}</select></label>
+      <span class="sep" aria-hidden="true"></span>
+      <button class="btn" data-tsv="1" ${nv ? '' : 'disabled'} title="One row per validated document, columns of the Manuel sheet">Export TSV</button><button class="btn" data-jsonl="1" ${nv ? '' : 'disabled'} title="Everything: prompt, models, raw outputs, evaluation, judge, final text and metrics">Export JSONL</button></div></div>
+  ${S.newPages.length ? newPagesCard() : ''}${processedList()}${batchesCard()}`;
+}
+function newPagesCard() {
+  const N = S.newPages, gens = readyGenerators(), loading = N.some(n => n.status === 'loading'), ok = N.filter(n => n.status === 'ready');
+  const msg = !gens.length ? '<span class="err">Set up at least one generator (model ID and API key) in Settings.</span>'
+    : gens.length === 1 ? `<span class="muted">One generator ready (${esc(familyOf(gens[0]))}): version A only, no version B · ${esc(promptVersion())}</span>`
+    : `<span class="muted">${gens.length} generators ready · two per document · ${esc(promptVersion())} · drop more images anywhere on this page</span>`;
+  const sel = (key, f, opts, v) => `<select data-np="${key}" data-npf="${f}" style="height:36px;width:100%">${Object.entries(opts).map(([k, l]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  const dup = n => S.pages.some(p => p.filename === n.filename);
+  return `<section class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div class="row between"><h2>New documents</h2><button class="small" data-closenew="1">Close</button></div>
+    ${N.length ? `<div class="scroll"><table style="min-width:900px"><colgroup><col style="width:56px"><col style="width:22%"><col style="width:14%"><col style="width:12%"><col style="width:20%"><col style="width:20%"><col style="width:44px"></colgroup>
+      <thead><tr><th><span class="sr">Image</span></th><th>File</th><th>Page type</th><th>Language</th><th>Folder ID</th><th>Letter ID</th><th><span class="sr">Remove</span></th></tr></thead><tbody>
+      ${N.map(n => `<tr style="height:60px"><td style="padding:6px 8px">${n.img ? `<img src="data:image/jpeg;base64,${n.img.thumb.data}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:4px;display:block">` : '<span style="display:block;width:40px;height:40px;border-radius:4px;background:var(--chip)"></span>'}</td>
+        <td title="${esc(n.filename)}"><div style="line-height:1.3">${esc(n.filename)}<br><span class="${n.status === 'error' ? 'err' : 'muted'}">${n.status === 'loading' ? 'Reading the image…' : n.status === 'error' ? esc(n.error) : dup(n) ? 'Already in the corpus' : n.parsed ? `${n.img.api.w} × ${n.img.api.h} px · from the file name` : `${n.img.api.w} × ${n.img.api.h} px`}</span></div></td>
+        <td>${sel(n.key, 'pageType', PAGE_TYPES, n.pageType)}</td><td>${sel(n.key, 'language', LANGS, n.language)}</td>
+        <td><input type="text" data-np="${n.key}" data-npf="folderId" value="${esc(n.folderId)}" placeholder="ENV1_03081961" style="height:36px;width:100%"></td>
+        <td><input type="text" data-np="${n.key}" data-npf="letterId" value="${esc(n.letterId)}" placeholder="L1_CONT_1" style="height:36px;width:100%"></td>
+        <td style="text-align:center"><button class="small" data-unnp="${n.key}" title="Remove from the list" aria-label="Remove ${esc(n.filename)}" style="font-size:16px;line-height:1">×</button></td></tr>`).join('')}
+      </tbody></table></div>` : ''}
+    <div class="row between"><span class="slot" style="flex:1 1 300px">${msg}</span>
+      <button class="btn primary" data-transcribe="1" ${ok.length && gens.length >= 1 && !loading ? '' : 'disabled'}>${ok.length > 1 ? `Transcribe ${ok.length} pages with AI` : 'Transcribe with AI'}</button></div></section>`;
+}
+function actionBtn(p) {
+  if (p.status === 'to-evaluate') return `<button class="btn outline" style="height:36px" data-open="${p.id}" data-to="evaluate">Evaluate</button>`;
+  if (p.status === 'adapting') return `<button class="btn outline" style="height:36px" data-open="${p.id}" data-to="adapt">Resume adapting</button>`;
+  if (p.status === 'done') return `<button class="btn" style="height:36px" data-open="${p.id}" data-to="adapt">View</button>`;
+  return '';
+}
+/* Status chip; a spinning wheel next to it while the models or the LLM judge are working on the page. */
+function statusCell(p) {
+  const busy = p.status === 'transcribing' || S.judging[p.id];
+  return `<span style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap">${busy ? `<span class="spin" role="status" aria-label="Processing" title="${p.status === 'transcribing' ? 'The models are reading the page' : 'The LLM judge is working'}"></span>` : ''}<span class="${STATUS[p.status][1]}">${STATUS[p.status][0]}</span></span>`;
+}
+/* Sortable table headers (Corpus, Batches): one sort state per table, kept for the session. */
+const sortOf = t => (S.sorts = S.sorts || {})[t] || { key: null, dir: 1 };
+const sortVal = v => v === null || v === undefined || v === '' ? null : v;
+function sortList(t, list, KEY) {
+  const so = sortOf(t); if (!so.key || !KEY[so.key]) return list;
+  return [...list].sort((a, b) => { const x = sortVal(KEY[so.key](a)), y = sortVal(KEY[so.key](b));
+    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1; /* empty values last, in both directions */
+    return so.dir * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })); });
+}
+function sortTh(t, k, label, title) {
+  const so = sortOf(t), on = so.key === k;
+  return `<th${title ? ` title="${esc(title)}"` : ''}><button data-sort="${t}:${k}" style="background:none;border:none;padding:0;cursor:pointer;font:inherit;color:${on ? 'var(--ink)' : 'inherit'};display:inline-flex;align-items:center;gap:4px">${label}<span aria-hidden="true" style="font-size:10px;opacity:${on ? 1 : .35}">${on ? (so.dir === 1 ? '▲' : '▼') : '↕'}</span></button></th>`;
+}
+const RUN_LABEL = { pending: ['Pending', ''], reading: ['Reading…', ''], done: ['Done', 'ok'], failed: ['Failed', 'bad'], nokey: ['No key', 'warn'] };
+function runCell(p, s) {
+  const r = (p.runs || {})[s] || {}, [label, cls] = RUN_LABEL[r.status] || ['—', ''], tk = r.tokens || { in: 0, out: 0 };
+  const tip = r.status === 'done' ? `${r.family} · ${r.modelId || ''} · ${tk.in} in / ${tk.out} out tokens${r.latencyMs ? ' · ' + (r.latencyMs / 1000).toFixed(1) + ' s' : ''}${r.cost !== null && r.cost !== undefined ? ' · ' + fmtCost(r.cost) + (r.costSource === 'charged' ? ' charged' : ' estimated') : ''} · ${r.parseMode === 'text' ? 'plain text' : r.parseMode === 'json' ? 'valid JSON' : 'JSON repaired'}${r.loopTrimmed ? ' · repetition loop cut (' + r.loopTrimmed + '×)' : ''}`
+    : r.error ? `${r.family}: ${r.error}` : (r.family || '');
+  const canRetry = (r.status === 'failed' || r.status === 'nokey') && !p.batch;
+  return `<div style="display:flex;align-items:center;gap:4px" title="${esc(tip)}"><span class="chip ${cls}" style="width:72px;justify-content:center">${label}</span>${r.status === 'done' || !canRetry ? `<span class="muted" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.family || '')}</span>` : `<button class="small" data-retry="${p.id}:${s}" title="Retry" aria-label="Retry ${esc(r.family || '')}" style="width:32px;padding:0">⟳</button>`}</div>`;
+}
+function judgeCell(p) {
+  if (isSingle(p)) return '<span class="muted" title="The judge compares two versions">n/a</span>';
+  if (p.judge) return `<span title="${esc(p.judge.runs.map(r => r.order + ': ' + r.best + ' · ' + r.reason).join('\n'))}">${p.judge.best}${p.judge.consistent ? '' : ' <span class="muted">(order-dependent)</span>'}</span>`;
+  if (S.judging[p.id]) return '<span class="muted">running…</span>';
+  if (S.judgeErr[p.id]) return `<span class="err" title="${esc(S.judgeErr[p.id])}">failed</span> <button class="small" data-runjudge="1" style="height:28px">Retry</button>`;
+  return '<span class="muted">—</span>';
+}
+function processedTable() {
+  return `<table style="min-width:1180px"><colgroup><col style="width:14%"><col style="width:8%"><col style="width:7%"><col style="width:13%"><col style="width:13%"><col style="width:8%"><col style="width:6%"><col style="width:7%"><col style="width:9%"><col style="width:10%"><col style="width:5%"></colgroup><thead><tr>${sortTh('corpus', 'doc', 'Document')}${sortTh('corpus', 'type', 'Type')}${sortTh('corpus', 'lang', 'Language')}${sortTh('corpus', 'a', 'Version A')}${sortTh('corpus', 'b', 'Version B')}${sortTh('corpus', 'judge', 'LLM judge')}${sortTh('corpus', 'choice', 'Choice')}${sortTh('corpus', 'cost', 'Cost', 'Amount charged by OpenRouter, or tokens × the prices in Settings')}${sortTh('corpus', 'status', 'Status')}<th><span class="sr">Action</span></th><th><span class="sr">Delete</span></th></tr></thead><tbody>
+  ${sortList('corpus', S.pages, { doc: p => pageName(p), type: p => PAGE_TYPES[p.pageType], lang: p => LANGS[p.language], a: p => runOf(p, 'A').family, b: p => isSingle(p) ? '' : runOf(p, 'B').family,
+    judge: p => p.judge && p.judge.best, choice: p => p.ev && p.ev.best, cost: p => pageCost(p), status: p => STATUS[p.status][0] }).map(p => `<tr><td title="${esc(p.filename)}">${esc(pageName(p))}${p.batch ? ` <span class="chip">${p.batch}</span>` : ''}</td><td>${PAGE_TYPES[p.pageType]}</td><td>${LANGS[p.language]}</td>
+    <td style="padding:6px 12px">${runCell(p, p.pair[0])}</td><td style="padding:6px 12px">${isSingle(p) ? '<span class="chip" style="width:72px;justify-content:center" title="This page was read by one model only">Absent</span>' : runCell(p, p.pair[1])}</td><td>${judgeCell(p)}</td><td>${(p.ev && p.ev.best) || '—'}</td><td>${fmtCost(pageCost(p))}</td>
+    <td>${statusCell(p)}</td><td style="text-align:right">${actionBtn(p)}</td>
+    <td style="text-align:center;padding:6px 4px;overflow:visible">${S.confirmDel === p.id ? `<button class="btn" style="height:32px;padding:0 6px;color:var(--err);border-color:var(--err);position:relative;right:16px" data-del="${p.id}" title="Click again to delete">Delete?</button>` : `<button class="small" data-del="${p.id}" title="Delete this page" aria-label="Delete page ${esc(pageName(p))}" style="font-size:16px;line-height:1">×</button>`}</td></tr>`).join('') || '<tr><td colspan="11" class="muted">No document processed yet.</td></tr>'}
+  </tbody></table>`;
+}
+function processedList() {
+  const miss = judgeMissing().length, running = Object.keys(S.judging).length;
+  return `<div class="row between" style="min-height:36px"><h2>Documents already processed</h2><div class="row"><span class="muted">${running ? `LLM judge running on ${running} page${running === 1 ? '' : 's'}…` : !judgeReady() ? 'LLM judge: set the Judge model and key in Settings.' : miss ? '' : 'LLM judge up to date.'}</span>${miss && judgeReady() && !running ? `<button class="btn" style="height:34px" data-runjudge="1">Run the LLM judge (${miss} page${miss === 1 ? '' : 's'})</button>` : ''}</div></div>
+  <div class="card scroll" style="padding:0" id="plist">${processedTable()}</div>`;
+}
+
+/* ========== Comparison of A and B, and metrics (as in Transcriber) ========== */
+const qt = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+/* Words, each with a flag telling whether a line break follows it. */
+function tokens(text) {
+  const parts = String(text || '').split(/(\s+)/), out = [];
+  for (let i = 0; i < parts.length; i += 2) if (parts[i]) out.push({ w: parts[i], nl: /\n/.test(parts[i + 1] || '') });
+  return out;
+}
+/* Comparison key of a word: capitals, Arabic diacritics (tashkil), tatweel and surrounding punctuation ignored,
+   as in the CER computation; the word itself is still displayed as written. */
+const wordKey = w => qt(String(w || '').normalize('NFKC').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+  .replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, ''));
+/* Longest common subsequence on normalised words (capitals, spaces and diacritics ignored). */
+function lcsAlign(A, B) {
+  const a = A.length, b = B.length, ka = A.map(t => wordKey(t.w)), kb = B.map(t => wordKey(t.w));
+  const T = Array.from({ length: a + 1 }, () => new Uint32Array(b + 1));
+  for (let i = 1; i <= a; i++) for (let j = 1; j <= b; j++) T[i][j] = ka[i - 1] === kb[j - 1] ? T[i - 1][j - 1] + 1 : Math.max(T[i - 1][j], T[i][j - 1]);
+  let i = a, j = b; const out = [];
+  while (i > 0 && j > 0) {
+    if (ka[i - 1] === kb[j - 1]) { out.push({ ai: i - 1, bi: j - 1 }); i--; j--; }
+    else if (T[i][j - 1] >= T[i - 1][j]) { out.push({ ai: null, bi: j - 1 }); j--; }
+    else { out.push({ ai: i - 1, bi: null }); i--; }
+  }
+  while (i > 0) { out.push({ ai: i - 1, bi: null }); i--; }
+  while (j > 0) { out.push({ ai: null, bi: j - 1 }); j--; }
+  return out.reverse();
+}
+/* Words of A not found in B and words of B not found in A. */
+function diffAB(p) {
+  const A = tokens(parsedOf(p, 'A').transcription), B = tokens(parsedOf(p, 'B').transcription), dA = new Set(), dB = new Set();
+  if (isSingle(p)) return { A, B, dA, dB, n: 0 };
+  lcsAlign(A, B).forEach(x => { if (x.bi === null) dA.add(x.ai); if (x.ai === null) dB.add(x.bi); });
+  return { A, B, dA, dB, n: lcsAlign(A, B).filter(x => x.ai === null || x.bi === null).length };
+}
+const diffFields = p => isSingle(p) ? [] : FIELDS.filter(f => qt(parsedOf(p, 'A')[f]) !== qt(parsedOf(p, 'B')[f]));
+function lev(a, b) {
+  if (!a.length) return b.length; if (!b.length) return a.length;
+  let prev = new Uint32Array(b.length + 1), cur = new Uint32Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= b.length; j++) cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] : 1 + Math.min(prev[j], cur[j - 1], prev[j - 1]);
+    [prev, cur] = [cur, prev];
+  }
+  return prev[b.length];
+}
+const flat = s => String(s || '').replace(/\s+/g, ' ').trim();
+const words = s => { const f = flat(s); return f ? f.split(' ') : []; };
+function wer(ref, hyp) { const r = words(ref); return r.length ? lev(r, words(hyp)) / r.length * 100 : null; }
+function cer(ref, hyp) { const r = Array.from(flat(ref)); return r.length ? lev(r, Array.from(flat(hyp))) / r.length * 100 : null; }
+function metaAccuracy(ref, hyp) { let n = 0, ok = 0; FIELDS.forEach(f => { if (ref[f]) { n++; if (qt(ref[f]) === qt(hyp[f])) ok++; } }); return n ? ok / n * 100 : null; }
+const r1 = x => x === null || x === undefined ? null : Math.round(x * 10) / 10;
+
+/* ========== Image viewer: zoom 1 to 4 (buttons and wheel), drag to move, reset ========== */
+const VIEW = { z: 1, x: 0, y: 0, page: null, drag: null };
+function imageCol(p) {
+  if (VIEW.page !== p.id) Object.assign(VIEW, { z: 1, x: 0, y: 0, page: p.id });
+  return `<section class="card ver" aria-label="Manuscript">
+    <div class="row between" style="height:32px"><h2>Manuscript</h2><div class="row" style="gap:6px"><button class="small" data-zoom="-1" title="Zoom out" aria-label="Zoom out" style="width:32px">−</button><button class="small" data-zoom="1" title="Zoom in" aria-label="Zoom in" style="width:32px">+</button><button class="small" data-zoom="0" title="Reset zoom and position" aria-label="Reset" style="width:32px">↺</button><span class="muted" id="zoomLbl" style="width:34px">×${VIEW.z.toFixed(1)}</span></div></div>
+    <div id="stage" class="box" style="position:relative;overflow:hidden;background:#E9E7E1;border:1px solid var(--line);border-radius:8px;cursor:default;display:flex;align-items:center;justify-content:center;user-select:none">
+      <img id="viewImg" alt="Page ${esc(pageName(p))}" draggable="false" style="max-width:100%;max-height:100%;transform-origin:center center;opacity:0">
+      <span id="imgMsg" class="muted" style="position:absolute">Loading the image…</span></div>
+    <div class="row foot" style="gap:6px"><span class="chip">${PAGE_TYPES[p.pageType]}</span><span class="chip">${LANGS[p.language]}</span>${p.folderId ? `<span class="chip" title="Folder ID">${esc(p.folderId)}</span>` : ''}<span class="muted" title="${esc(p.filename)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${esc(p.filename)}</span></div></section>`;
+}
+function applyView() {
+  const img = $('viewImg'); if (!img) return;
+  img.style.transform = `translate(${VIEW.x}px, ${VIEW.y}px) scale(${VIEW.z})`;
+  if ($('zoomLbl')) $('zoomLbl').textContent = '×' + VIEW.z.toFixed(1);
+  $('stage').style.cursor = VIEW.z > 1 ? (VIEW.drag ? 'grabbing' : 'grab') : 'default';
+}
+function setZoom(z) { VIEW.z = Math.min(4, Math.max(1, z)); if (VIEW.z === 1) { VIEW.x = 0; VIEW.y = 0; } applyView(); }
+function mountViewer(p) {
+  const img = $('viewImg'); if (!img) return;
+  applyView();
+  getImage(p.uid).then(im => {
+    if (!$('viewImg') || VIEW.page !== p.id) return;
+    if (!im) { $('imgMsg').textContent = 'Image not available in this browser.'; return; }
+    const v = im.view || im.api; img.onload = () => { img.style.opacity = 1; $('imgMsg').textContent = ''; }; img.src = `data:${v.mime};base64,${v.data}`;
+  });
+  $('stage').addEventListener('wheel', e => { e.preventDefault(); setZoom(VIEW.z - e.deltaY * 0.002); }, { passive: false });
+}
+document.addEventListener('mousedown', e => { if (e.button !== 0 || !e.target.closest || !e.target.closest('#stage') || VIEW.z <= 1) return; VIEW.drag = { x: e.clientX, y: e.clientY, px: VIEW.x, py: VIEW.y }; applyView(); e.preventDefault(); });
+document.addEventListener('mousemove', e => { if (!VIEW.drag) return; VIEW.x = VIEW.drag.px + e.clientX - VIEW.drag.x; VIEW.y = VIEW.drag.py + e.clientY - VIEW.drag.y; applyView(); });
+document.addEventListener('mouseup', () => { if (VIEW.drag) { VIEW.drag = null; applyView(); } });
+
+/* ========== Shared pieces of Evaluate and Adapt ========== */
+const isAr = p => p.language === 'ar';
+const textAttrs = p => isAr(p) ? 'dir="rtl" style="font-family:var(--arabic);font-size:18px;line-height:1.9"' : 'dir="ltr" style="font-family:Georgia,\'Times New Roman\',serif;font-size:15px;line-height:1.8"';
+function pageChips(p) {
+  return `<div class="row between"><div class="row"><span class="chip" title="${esc(p.filename)}">${esc(pageName(p))}</span><span class="chip">${PAGE_TYPES[p.pageType]}</span><span class="chip">${LANGS[p.language]}</span>${p.batch ? `<span class="chip">${p.batch}</span>` : ''}<span class="chip" title="Prompt version used for this page">${esc(p.prompt.version)}</span></div>
+    <span class="muted">Page ${p.id}</span></div>`;
+}
+function marked(p, toks, diffs) {
+  if (!toks.length) return '<span class="muted">No text.</span>';
+  return toks.map((t, i) => (diffs.has(i) ? `<span style="background:var(--none);box-shadow:inset 0 -2px 0 var(--noneB);border-radius:3px;padding:0 2px">${esc(t.w)}</span>` : esc(t.w)) + (t.nl ? '<br>' : ' ')).join('');
+}
+function fieldsView(p, side, editable, values) {
+  const other = side === 'A' ? 'B' : 'A', d = new Set(diffFields(p));
+  return `<div style="display:flex;flex-direction:column;gap:6px">${FIELDS.map(f => { const v = values[f] || '';
+    return `<label style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;font-size:12px;color:var(--muted)">${FIELD_LABELS[f]}<input type="text" ${editable ? `data-meta="${side}:${f}"` : 'readonly'} value="${esc(v)}" placeholder="—" dir="auto" title="${d.has(f) ? 'Version ' + other + ': ' + esc(runOf(p, other).parsed[f] || '(empty)') : ''}" style="height:34px;${d.has(f) && !editable ? 'background:var(--none);border-color:var(--noneB);' : ''}${isAr(p) ? 'font-family:var(--arabic);font-size:16px' : ''}"></label>`; }).join('')}</div>`;
+}
+const legend = p => isSingle(p) ? '' : p.pageType === 'ENV' ? '<span class="muted"><span class="swatch" style="background:var(--none);border:1px solid var(--noneB)"></span>Field read differently by A and B</span>' : '<span class="muted"><span class="swatch" style="background:var(--none);border:1px solid var(--noneB)"></span>Word not in the other version</span>';
+
+/* ========== 2 Evaluate: A | image | B, choose the better version ========== */
+const pending = () => S.pages.filter(p => p.status === 'to-evaluate');
+function viewEvaluate() {
+  let p = cur();
+  if (!p || (p.status !== 'to-evaluate' && p.status !== 'adapting')) { p = pending()[0]; if (p) S.current = p.id; }
+  if (!p) return `<div class="card empty"><h2>No page to evaluate</h2><p>${isAdmin() ? 'Import images and transcribe them in Corpus.' : 'Import a batch in Corpus.'}</p><button class="btn primary" data-go="corpus">Go to Corpus</button></div>`;
+  const locked = p.status === 'adapting', env = p.pageType === 'ENV', dd = env ? null : diffAB(p), nd = env ? diffFields(p).length : dd.n;
+  p.ev = p.ev || { best: null, why: '' };
+  const one = isSingle(p); if (one && !locked && !p.ev.best) p.ev.best = 'A';
+  const col = v => one && v === 'B' ? `<section class="card ver" aria-label="Version B"><div class="row between" style="height:32px"><h2>Version B</h2><span class="muted">Absent</span></div><div class="box" style="display:flex;align-items:center;justify-content:center;border:1px dashed var(--line2);border-radius:8px;background:#FAF9F6;color:var(--muted);text-align:center;padding:16px">Version B absent: this page was read by one model only.</div><div class="row foot"></div></section>` : `<section class="card ver" aria-label="Version ${v}">
+      <div class="row between" style="height:32px"><h2>Version ${v}</h2>${isAdmin() ? `<span class="muted" title="${esc(runOf(p, v).modelId || '')}"><b style="color:var(--ink2)">${esc(runOf(p, v).family || '')}</b></span>` : '<span class="muted">Model hidden</span>'}</div>
+      <div class="box" style="overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#FCFBF8">${env ? fieldsView(p, v, false, parsedOf(p, v)) : `<div ${textAttrs(p)}>${marked(p, dd[v], dd['d' + v])}</div>`}</div>
+      <div class="row foot">${legend(p)}</div></section>`;
+  const bests = ['A', 'Equal', 'B'];
+  return `${pageChips(p)}
+  <div class="cols three">${col('A')}${imageCol(p)}${col('B')}</div>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <div class="row"><span class="muted" style="font-size:13px">Better version</span>${bests.map(b => `<button class="opt ${p.ev.best === b ? 'on' : ''}" aria-pressed="${p.ev.best === b}" data-best="${b}" ${locked || (one && b !== 'A') ? 'disabled' : ''}>${b}</button>`).join('')}
+      <span class="chip ${nd ? 'warn' : one ? '' : 'ok'}" style="margin-left:6px" id="diffChip">${one ? 'One version only' : !nd ? 'A and B are identical' : env ? `${nd} ${nd === 1 ? 'field differs' : 'fields differ'}` : `Differences: ${dd.dA.size} in A · ${dd.dB.size} in B`}</span>
+      <label class="f" style="flex:1 1 280px;flex-direction:row;align-items:center;gap:8px">Why (optional)<input type="text" id="why" value="${esc(p.ev.why || '')}" ${locked ? 'readonly' : ''} placeholder="Closer to the manuscript: names and dates right" style="flex:1;min-width:0"></label></div>
+    <div class="row between"><span class="${S.err ? 'err' : 'muted'}">${S.err ? esc(S.err) : locked ? 'Evaluation validated: your choice is kept and can no longer be changed.' : one ? 'One version only: compare it with the manuscript, then validate.' : isAdmin() ? 'Compare both versions with the manuscript, then choose the closer one. The LLM judge is shown in Adapt, after you validate.' : 'Compare both versions with the manuscript, then choose the closer one.'}</span>
+      ${locked ? '<button class="btn primary" data-go="adapt">Continue in Adapt</button>' : '<button class="btn primary" data-validate-eval="1">Validate evaluation</button>'}</div></div>`;
+}
+
+/* ========== 3 Adapt: A and B editable, image in the middle, use one as final ========== */
+function ensureEdits(p) {
+  if (p.edit) return p.edit;
+  const o = side => ({ text: parsedOf(p, side).transcription || '', meta: Object.fromEntries(FIELDS.map(f => [f, parsedOf(p, side)[f] || ''])) });
+  p.edit = { A: o('A'), B: o('B') };
+  p.finalSide = p.ev && (p.ev.best === 'A' || p.ev.best === 'B') ? p.ev.best : null;
+  return p.edit;
+}
+const sideChanged = (p, v) => { if (isSingle(p) && v === 'B') return false; const e = ensureEdits(p)[v], r = parsedOf(p, v); return p.pageType === 'ENV' ? FIELDS.some(f => (e.meta[f] || '') !== (r[f] || '')) : e.text !== (r.transcription || ''); };
+function viewAdapt() {
+  let p = cur();
+  if (!p || (p.status !== 'adapting' && p.status !== 'done')) { p = S.pages.find(x => x.status === 'adapting'); if (p) S.current = p.id; }
+  if (!p) return `<div class="card empty"><h2>Nothing to adapt yet</h2><p>Validate an evaluation first, or resume a page marked To adapt in Home or Corpus.</p><button class="btn primary" data-go="evaluate">Go to Evaluate</button></div>`;
+  const done = p.status === 'done', env = p.pageType === 'ENV', V = p.validation;
+  const E = done ? { A: null, B: null } : ensureEdits(p), fs = done ? V.finalSide : p.finalSide;
+  const ink = x => `<b style="color:var(--ink)">${x}</b>`, cell = (html, mid) => `<div class="card" style="font-size:13px;color:var(--muted);min-width:0;padding:12px 16px;${mid ? 'border-color:var(--accent);' : ''}">${html}</div>`;
+  const j = p.judge, jm = judgeModel(), jName = j ? j.family : jm && jm.modelId ? familyOf(jm) : 'LLM';
+  const jNone = !isAdmin() ? '<span class="muted">kept by the administrator</span>' : S.judging[p.id] ? '<span class="muted">running…</span>'
+    : S.judgeErr[p.id] ? `<span class="err" title="${esc(S.judgeErr[p.id])}">failed</span> <button class="small" data-runjudge="1">Retry</button>`
+    : !judgeReady() ? '<span class="muted">no judge model in Settings</span>' : '<span class="muted">not available</span> <button class="small" data-runjudge="1">Run</button>';
+  const one = isSingle(p);
+  const sideCell = v => { if (one && v === 'B') return cell('<span>Version B · absent</span>'); const r = runOf(p, v), m = done && V.metrics ? (env ? (V.metrics.acc[p.pair[v === 'A' ? 0 : 1]] !== null ? `metadata accuracy ${ink(V.metrics.acc[p.pair[v === 'A' ? 0 : 1]] + ' %')}` : '') : `WER ${ink(V.metrics.wer[p.pair[v === 'A' ? 0 : 1]] + ' %')} · CER ${ink(V.metrics.cer[p.pair[v === 'A' ? 0 : 1]] + ' %')}`) : '';
+    return cell(`<span>Version ${v}${isAdmin() ? ` · ${ink(esc(r.family || ''))}` : ''}${m ? ' · ' + m : isAdmin() ? ` · ${((r.tokens || {}).in || 0) + ((r.tokens || {}).out || 0)} tokens · ${fmtCost(r.cost)}` : ''}</span>`); };
+  const band = `<div class="cols three" aria-label="Your choice and the LLM judge's">${sideCell('A')}
+    ${cell(`<span>Better version · you: ${ink(p.ev.best)} · LLM judge${isAdmin() && !one ? ` (${esc(jName)})` : ''}: ${one ? '<span class="muted">n/a (one version)</span>' : isAdmin() && j ? ink(j.best) + (j.consistent ? '' : ' <span class="muted" title="The two readings, in A/B and B/A order, disagreed">(order-dependent)</span>') : jNone}</span>`, true)}
+    ${sideCell('B')}</div>`;
+  const col = v => {
+    if (one && v === 'B') return `<section class="card ver" aria-label="Version B"><div class="row between" style="height:32px"><h2>Version B</h2><span class="muted">Absent</span></div><div class="box" style="display:flex;align-items:center;justify-content:center;border:1px dashed var(--line2);border-radius:8px;background:#FAF9F6;color:var(--muted);text-align:center;padding:16px">Version B absent: this page was read by one model only.</div><div class="row foot"></div></section>`;
+    const fin = fs === v, changed = !done && sideChanged(p, v);
+    const content = done ? (fin ? (env ? fieldsView(p, v, false, V.meta) : `<textarea class="box edit" readonly ${textAttrs(p)}>${esc(V.text)}</textarea>`) : (env ? fieldsView(p, v, false, parsedOf(p, v)) : `<textarea class="box edit" readonly ${textAttrs(p)}>${esc(parsedOf(p, v).transcription || '')}</textarea>`))
+      : env ? fieldsView(p, v, true, E[v].meta) : `<label for="edit${v}" class="sr">Version ${v}, editable</label><textarea id="edit${v}" class="box edit" data-edit="${v}" ${textAttrs(p)}>${esc(E[v].text)}</textarea>`;
+    return `<section class="card ver" aria-label="Version ${v}" style="${fin ? 'border:2px solid var(--accent);padding:15px' : ''}">
+      <div class="row between" style="height:32px"><span class="row" style="gap:8px"><h2>Version ${v}</h2></span>
+        ${done ? (fin ? '<span class="chip ok">Final</span>' : '') : `<span class="row" style="gap:6px"><button class="small" data-restoreside="${v}" ${changed ? '' : 'disabled'} title="Back to the AI reading">Restore original</button>
+        <button class="opt ${fin ? 'on' : ''}" aria-pressed="${fin}" data-final="${v}" title="${fin ? 'This version goes to the corpus' : 'Use this version as the final one'}">${fin ? 'Final' : 'Use as final'}</button></span>`}</div>
+      ${env ? `<div class="box" style="overflow:auto">${content}</div>` : content}
+      <div class="row foot"><span class="muted">${done ? (fin ? `Validated by ${esc(V.by)} on ${V.at.slice(0, 10)}` : 'AI reading, unchanged') : changed ? 'Edited' : 'AI reading, unchanged'}</span></div></section>`; };
+  return `${pageChips(p)}
+  <div class="cols three" id="adaptCols">${col('A')}${imageCol(p)}${col('B')}</div>
+  ${band}
+  <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px">
+    <span class="${S.yourErr ? 'err' : 'muted'}" style="min-height:18px">${S.yourErr ? esc(S.yourErr) : ''}</span>
+    ${done ? `<button class="btn" data-reopen="${p.id}" style="height:44px;min-width:260px">Edit again</button>` : `<button class="btn primary" data-corpus="1" style="height:44px;min-width:260px">${fs ? `Validate version ${fs} for corpus` : 'Choose the final version'}</button>`}</div>`;
+}
+/* Final version → gold standard: WER and CER of each model against it (metadata accuracy for envelopes). */
+function validatePage(p) {
+  const e = ensureEdits(p)[p.finalSide], env = p.pageType === 'ENV';
+  const text = env ? '' : e.text.replace(/[ \t]+\n/g, '\n').trim(), meta = env ? Object.fromEntries(FIELDS.map(f => [f, (e.meta[f] || '').trim()])) : Object.fromEntries(FIELDS.map(f => [f, '']));
+  const m = computeMetrics(p, text, meta);
+  const orig = runOf(p, p.finalSide).parsed;
+  const edit = env ? { fields: FIELDS.filter(f => qt(meta[f]) !== qt(orig[f])).length, of: FIELDS.length } : { words: lev(words(orig.transcription), words(text)), of: words(orig.transcription).length };
+  p.validation = { by: S.settings.pseudonym.trim() || (isAdmin() ? 'administrator' : 'annotator'), at: new Date().toISOString(), finalSide: p.finalSide, text, meta, metrics: m, edit };
+  p.status = 'done';
+  return p.validation;
+}
+function afterRender() { const p = cur(); if ((S.view === 'evaluate' || S.view === 'adapt') && p && $('viewImg')) mountViewer(p); }
+function nextAfter(msg) {
+  S.toast = msg; S.current = null;
+  const n = pending()[0];
+  if (n) { S.current = n.id; go('evaluate'); } else go('home');
+}
+
+/* ========== Batches (as in CEFR-ObTIC): the administrator sends pages, annotators send back their results ========== */
+/* Krippendorff's alpha with missing data (function validated in CEFR-ObTIC). units: one array of values per item. */
+function kAlpha(units, delta) {
+  const U = units.filter(u => u.length >= 2), vals = U.flat(), n = vals.length;
+  if (n < 2) return null;
+  let Do = 0, De = 0;
+  U.forEach(u => { const m = u.length; for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) if (i !== j) Do += delta(u[i], u[j]) / (m - 1); });
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) De += delta(vals[i], vals[j]);
+  Do /= n; De /= n * (n - 1);
+  return De === 0 ? null : 1 - Do / De;
+}
+const NOMINAL = (a, b) => a === b ? 0 : 1;
+/* CER between two final transcriptions, symmetric: edit distance divided by the mean length (%). */
+function cerPair(a, b) { const x = Array.from(flat(a)), y = Array.from(flat(b)), L = (x.length + y.length) / 2; return L ? lev(x, y) / L * 100 : null; }
+/* WER, CER and metadata accuracy of the two models of a page against a final version. */
+function computeMetrics(p, text, meta) {
+  const env = p.pageType === 'ENV', m = { wer: {}, cer: {}, acc: {} };
+  SLOTS.forEach(s => { const run = p.pair.includes(s) && (p.runs[s] || {}).status === 'done' ? p.runs[s] : null;
+    m.wer[s] = !env && run ? r1(wer(text, run.parsed.transcription)) : null; m.cer[s] = !env && run ? r1(cer(text, run.parsed.transcription)) : null; m.acc[s] = env && run ? r1(metaAccuracy(meta, run.parsed)) : null; });
+  return m;
+}
+/* Every evaluation and final version of a page: the administrator's own, then each annotator's. */
+function recordsOf(p) {
+  const o = [];
+  if (p.ev && p.ev.validatedAt) o.push({ name: p.ev.by || S.settings.pseudonym.trim() || 'administrator', own: true, ev: p.ev, validation: p.status === 'done' ? p.validation : null });
+  Object.entries(p.annotations || {}).forEach(([n, a]) => { if (a.ev && a.ev.validatedAt) o.push({ name: n, own: false, ev: a.ev, validation: a.validation || null }); });
+  return o;
+}
+function batchAgreement(b) {
+  const ps = S.pages.filter(p => p.batch === b), per = ps.map(p => [p, recordsOf(p)]);
+  const coders = new Set(per.flatMap(([, r]) => r.map(x => x.name)));
+  const bestU = per.map(([, r]) => r.map(x => x.ev.best));
+  let same = 0, pairs = 0; bestU.forEach(u => { for (let i = 0; i < u.length; i++) for (let j = i + 1; j < u.length; j++) { pairs++; if (u[i] === u[j]) same++; } });
+  const cers = []; per.filter(([p]) => p.pageType !== 'ENV').forEach(([, r]) => { const f = r.filter(x => x.validation).map(x => x.validation.text); for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) { const c = cerPair(f[i], f[j]); if (c !== null) cers.push(c); } });
+  const fields = Object.fromEntries(FIELDS.map(f => [f, kAlpha(per.filter(([p]) => p.pageType === 'ENV').map(([, r]) => r.filter(x => x.validation).map(x => qt(x.validation.meta[f]))), NOMINAL)]));
+  const fv = Object.values(fields).filter(x => x !== null);
+  /* each person against the LLM judge, on the better version */
+  const byName = {}; per.forEach(([p, r]) => { if (p.judge) r.forEach(x => { (byName[x.name] = byName[x.name] || []).push([x.ev.best, p.judge.best]); }); });
+  const jn = Object.values(byName), ja = jn.map(u => kAlpha(u, NOMINAL)).filter(x => x !== null), jall = jn.flat();
+  return { coders: coders.size, shared: per.filter(([, r]) => r.length >= 2).length, best: kAlpha(bestU, NOMINAL), bestPct: pairs ? Math.round(100 * same / pairs) : null,
+    cer: cers.length ? cers.reduce((a, c) => a + c, 0) / cers.length : null, cerPairs: cers.length, fields, fieldsMean: fv.length ? fv.reduce((a, c) => a + c, 0) / fv.length : null,
+    judgeAlpha: ja.length ? ja.reduce((a, c) => a + c, 0) / ja.length : null, judgePct: jall.length ? Math.round(100 * jall.filter(([a, c]) => a === c).length / jall.length) : null };
+}
+async function batchFile(b) {
+  const ps = S.pages.filter(p => p.batch === b), out = [];
+  for (const p of ps) { const img = await getImage(p.uid);
+    out.push({ uid: p.uid, filename: p.filename, pageType: p.pageType, language: p.language, folderId: p.folderId, letterId: p.letterId, pageNum: p.pageNum || null, imageSize: p.imageSize || null,
+      promptVersion: p.prompt.version, A: parsedOf(p, 'A'), B: isSingle(p) ? null : parsedOf(p, 'B'), image: img ? (img.view || img.api) : null }); }
+  return { app: APP, kind: 'batch', batch: b, corpusLang: S.settings.corpusLang, created: new Date().toISOString(), pages: out };
+}
+/* Import a batch: the same file and the same button for both roles.
+   A batch holds pages already read by the models. When it also carries the readings in full (pair of models,
+   model names, tokens, times, raw answers), as the script 1_extract_info_from_files_to_scribe_ui.py writes them,
+   they are kept, so that Analysis is complete. Batches exported here for the annotators carry only the two
+   versions, without model names. The administrator's imported pages are his own (no batch label): they can be
+   evaluated, judged, retried and later sent to the annotators. */
+async function importBatch(d) {
+  if (!isAdmin() && LANGS[d.corpusLang]) S.settings.corpusLang = d.corpusLang;
+  let added = 0;
+  for (const x of d.pages) {
+    if (!x || !x.uid || S.pages.some(p => p.uid === x.uid)) continue;
+    S.seq += 1; added++;
+    if (x.image || x.imageApi) await putImage(x.uid, { view: x.image || x.imageApi, api: x.imageApi || x.image });
+    const full = x.runs && Array.isArray(x.pair) && x.pair.length && x.pair.every(s => SLOTS.includes(s) && x.runs[s]);
+    const p = { id: S.seq, uid: x.uid, batch: isAdmin() ? null : d.batch, created: new Date().toISOString(), filename: x.filename, pageType: x.pageType, language: x.language, folderId: x.folderId || '', letterId: x.letterId || '', pageNum: x.pageNum || null,
+      imageSize: x.imageSize || null, prompt: x.prompt && x.prompt.version ? x.prompt : { version: x.promptVersion || '', text: '' },
+      pair: full ? x.pair : x.B ? ['m1', 'm2'] : ['m1'],
+      runs: full ? x.runs : x.B ? { m1: { status: 'done', parsed: x.A }, m2: { status: 'done', parsed: x.B } } : { m1: { status: 'done', parsed: x.A } },
+      ev: { best: null, why: '' }, status: full ? 'transcribing' : 'to-evaluate' };
+    S.pages.push(p); if (full) updateStatus(p);
+  }
+  if (isAdmin()) S.pages.forEach(queueJudge);
+  return added;
+}
+function resultsFile() {
+  return { app: APP, kind: 'results', annotator: S.settings.pseudonym.trim(), exported: new Date().toISOString(),
+    results: S.pages.filter(p => p.batch && (p.status === 'adapting' || p.status === 'done')).map(p => ({ uid: p.uid, batch: p.batch, status: p.status, ev: p.ev,
+      validation: p.status === 'done' ? { finalSide: p.validation.finalSide, text: p.validation.text, meta: p.validation.meta, edit: p.validation.edit, at: p.validation.at } : null })) };
+}
+function importResults(d) {
+  let n = 0;
+  d.results.forEach(r => { const p = S.pages.find(x => x.uid === r.uid); if (!p) return;
+    const v = r.validation ? Object.assign({}, r.validation, { by: d.annotator, metrics: computeMetrics(p, r.validation.text, r.validation.meta) }) : null;
+    p.annotations = p.annotations || {}; p.annotations[d.annotator] = { status: r.status, ev: r.ev, validation: v }; n++; });
+  return n;
+}
+function batchesCard() {
+  const unb = S.pages.filter(p => !p.batch && bothDone(p)), ids = [...new Set(S.pages.filter(p => p.batch).map(p => p.batch))];
+  const f = x => x === null || x === undefined ? '—' : x.toFixed(2);
+  const rows = sortList('batches', ids, { batch: b => b, docs: b => S.pages.filter(p => p.batch === b).length,
+    results: b => new Set(S.pages.filter(p => p.batch === b).flatMap(p => Object.keys(p.annotations || {}))).size, agreement: b => batchAgreement(b).best }).map(b => {
+    const ps = S.pages.filter(p => p.batch === b), names = [...new Set(ps.flatMap(p => Object.keys(p.annotations || {})))];
+    const got = names.map(n => `${esc(n)} ${ps.filter(p => p.annotations && p.annotations[n] && p.annotations[n].validation).length}/${ps.length}`).join(' · ') || '<span class="muted">none yet</span>';
+    const a = batchAgreement(b);
+    const ag = a.shared ? `Better version α ${f(a.best)}${a.bestPct !== null ? ` (${a.bestPct} % same)` : ''}${a.cerPairs ? ` · CER between finals ${a.cer.toFixed(1)} %` : ''}${a.fieldsMean !== null ? ` · <span title="${esc(FIELDS.map(x => FIELD_LABELS[x] + ': ' + f(a.fields[x])).join('\n'))}" style="text-decoration:underline dotted">metadata α ${f(a.fieldsMean)}</span>` : ''}<br><span class="muted">${a.shared} document${a.shared === 1 ? '' : 's'} done by 2+ people · ${a.coders} people</span>` : '<span class="muted">needs 2 people on the same documents</span>';
+    const jag = a.judgePct !== null ? `<br>LLM judge vs people: better version α ${f(a.judgeAlpha)} (${a.judgePct} % same)` : '';
+    return `<tr><td>${b}</td><td>${ps.length}</td><td style="white-space:normal">${got}</td><td style="white-space:normal">${ag}${jag}</td><td style="text-align:right"><button class="btn outline" style="height:34px" data-bexport="${b}">Export batch file</button></td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">No batch yet.</td></tr>';
+  return `<h2>Batches</h2>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <div class="row between"><span class="muted" style="font-size:13px">Send a batch file to the annotators (Annotator role). They return a results file. Give the same batch to at least two annotators to measure agreement.</span>
+      <div class="row"><button class="btn" data-mkbatch="1" ${unb.length ? '' : 'disabled'}>Create a batch (${unb.length} document${unb.length === 1 ? '' : 's'} not in a batch)</button>
+      <label class="btn" for="resultsIn" style="display:inline-flex;align-items:center;cursor:pointer">Import results</label><input type="file" id="resultsIn" accept=".json,application/json" multiple class="sr"></div></div>
+    <div class="scroll"><table style="min-width:900px"><colgroup><col style="width:8%"><col style="width:9%"><col style="width:21%"><col style="width:44%"><col style="width:18%"></colgroup><thead><tr>${sortTh('batches', 'batch', 'Batch')}${sortTh('batches', 'docs', 'Documents')}${sortTh('batches', 'results', 'Results received')}${sortTh('batches', 'agreement', 'Agreement')}<th><span class="sr">Action</span></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <span class="muted">Krippendorff's α (nominal): 1 = perfect agreement, 0 = chance; 0.80 or more is reliable, 0.67 to 0.80 is acceptable for tentative conclusions. CER between finals: mean over every pair of people, 0 % = identical transcriptions. Your own evaluations count as one person.</span></div>`;
+}
+
+/* ========== Exports ========== */
+/* Column names follow Transcriber (wer_claude…), with the family of each generator in its column position. */
+function readerKeys() {
+  const fam = SLOTS.map(s => familyOf(readerBySlot(s)).toLowerCase().replace(/[^a-z0-9]+/g, ''));
+  return fam.map((f, i) => fam.filter(x => x === f).length > 1 ? f + (i + 1) : f);
+}
+const finals = () => S.pages.flatMap(p => recordsOf(p).filter(r => r.validation).map(r => ({ p, r, v: r.validation })));
+function tsvExport() {
+  const K = readerKeys(), clean = s => String(s ?? '').replace(/[\t\r\n]+/g, ' ').trim(), f1 = x => x === null || x === undefined ? '' : x.toFixed(1);
+  const head = ['#', 'folder_id', 'letter_id', ...FIELDS, 'transcription', 'notes', 'ai_used', ...K.map(k => 'wer_' + k), ...K.map(k => 'cer_' + k), ...K.map(k => 'accuracy_' + k)];
+  const rows = finals().map(({ p, r, v }, i) => [i + 1, p.folderId, p.letterId, ...FIELDS.map(f => v.meta[f]), v.text, `pages: ${p.filename} · by: ${r.name}`, p.pair.map(s => (p.runs[s] || {}).family).join(', '),
+      ...SLOTS.map(s => f1(v.metrics.wer[s])), ...SLOTS.map(s => f1(v.metrics.cer[s])), ...SLOTS.map(s => f1(v.metrics.acc[s]))].map(clean).join('\t'));
+  return [head.join('\t'), ...rows].join('\n') + '\n';
+}
+function jsonlExport() {
+  const run = (p, v, side) => { const s = p.pair[side === 'A' ? 0 : 1], r = p.runs[s] || {}; return { slot: 'AI ' + (SLOTS.indexOf(s) + 1), family: r.family || null, provider: r.provider || null, model_id: r.modelId || null, returned_model: r.returnedModel || null, status: r.status || null,
+    date: r.date || null, temperature: r.temperature ?? null, repeat_penalty: r.repeatPenalty ?? null, latency_ms: r.latencyMs ?? null, tokens: r.tokens || null, cost_usd: r.cost ?? null, cost_source: r.costSource || null, attempts: r.attempts || null, output: r.text ?? null, prompt_mode: r.promptMode || 'json', prompt_text: r.ocrPrompt || null, loop_trimmed: r.loopTrimmed || 0, parse_mode: r.parseMode || null, parsed: r.parsed || null, error: r.error || null,
+    wer: v.metrics.wer[s], cer: v.metrics.cer[s], metadata_accuracy: v.metrics.acc[s] }; };
+  return finals().map(({ p, r, v }) => JSON.stringify({ page_uid: p.uid, filename: p.filename, folder_id: p.folderId, letter_id: p.letterId, page_type: p.pageType, language: p.language, batch: p.batch || null,
+      image: p.imageSize || null, prompt_version: p.prompt.version, prompt: p.prompt.text, versions: { A: run(p, v, 'A'), B: run(p, v, 'B') },
+      evaluation: { annotator: r.name, own: r.own, best: r.ev.best, why: r.ev.why || null, validated_at: r.ev.validatedAt || null },
+      judge: p.judge ? { model: p.judge.model, version: p.judge.version, best: p.judge.best, consistent: p.judge.consistent, reasons: p.judge.runs.map(x => x.order + ': ' + x.reason), cost_usd: p.judge.runs.reduce((a, x) => a + (x.cost || 0), 0) } : null,
+      final: { from: v.finalSide, annotator: r.name, validated_at: v.at, text: v.text, metadata: p.pageType === 'ENV' ? v.meta : null }, human_edit: v.edit || null, cost_usd: pageCost(p) })).join('\n') + '\n';
+}
+/* ========== Analysis (administrator): computed in the browser, CSV for the thesis — same layout as CEFR-ObTIC ========== */
+const mean = xs => { const v = xs.filter(x => typeof x === 'number' && !isNaN(x)); return v.length ? v.reduce((a, c) => a + c, 0) / v.length : null; };
+const fmt = (x, d = 2) => x === null || x === undefined ? '—' : (Math.round(x * 10 ** d) / 10 ** d).toFixed(d);
+const pct = (a, b) => b ? Math.round(100 * a / b) + ' %' : '—';
+const fmtUsd = x => x === null || x === undefined ? '—' : '$' + (x < 0.01 ? x.toFixed(5) : x.toFixed(3));
+/* Model name: the family, or the exact model when two generators share a family. */
+function modelName(r) {
+  if (!r || !r.family) return '';
+  const same = S.settings.readers.filter(m => m.role === 'Generator' && m.modelId && familyOf(m) === r.family);
+  return same.length > 1 && r.modelId ? r.modelId.split('/').pop() : r.family;
+}
+/* Agreement between A and B before any human work: share of identical words (Dice) or of identical fields. */
+function abAgreement(p) {
+  if (!bothDone(p) || isSingle(p)) return null;
+  if (p.pageType === 'ENV') return 1 - diffFields(p).length / FIELDS.length;
+  const A = tokens(parsedOf(p, 'A').transcription), B = tokens(parsedOf(p, 'B').transcription);
+  if (!A.length && !B.length) return 1;
+  const same = lcsAlign(A, B).filter(x => x.ai !== null && x.bi !== null).length;
+  return 2 * same / (A.length + B.length);
+}
+const runCost = r => r && typeof r.cost === 'number' ? r.cost : null;
+const judgeCost = p => p.judge && p.judge.runs ? p.judge.runs.reduce((a, r) => a + (r.cost || 0), 0) : null;
+/* Processing time, in seconds: one model call, or the judge's two readings together. */
+const runSec = r => r && typeof r.latencyMs === 'number' ? r.latencyMs / 1000 : null;
+const judgeSec = p => p.judge && p.judge.runs ? p.judge.runs.reduce((a, r) => a + (r.latencyMs || 0), 0) / 1000 : null;
+const fmtSec = x => x === null || x === undefined ? '—' : x < 60 ? x.toFixed(1) + ' s' : (x / 60).toFixed(1) + ' min';
+/* One row per evaluation (a document and a person): the base of every table and of the CSV. */
+function analysisRows() {
+  const rows = [];
+  S.pages.filter(bothDone).forEach(p => {
+    const rA = runOf(p, 'A'), rB = runOf(p, 'B'), sA = p.pair[0], sB = p.pair[1], env = p.pageType === 'ENV', ab = abAgreement(p);
+    recordsOf(p).forEach(r => {
+      const v = r.validation, M = v ? v.metrics : null;
+      rows.push({ document: pageName(p), page_uid: p.uid, page_type: p.pageType, language: LANGS[p.language], batch: p.batch || '', annotator: r.name, own: r.own,
+        model_A: modelName(rA), model_B: modelName(rB), prompt_version: p.prompt.version || '',
+        best: r.ev.best, judge_best: p.judge ? p.judge.best : '', judge_consistent: p.judge ? p.judge.consistent : '',
+        final_done: !!v, final_from: v ? v.finalSide : '', final_from_best: v ? v.finalSide === r.ev.best : null,
+        edit_words: v && !env && v.edit ? v.edit.words : null, edit_rate: v && !env && v.edit && v.edit.of ? v.edit.words / v.edit.of : null, fields_corrected: v && env && v.edit ? v.edit.fields : null,
+        wer_A: M ? M.wer[sA] : null, cer_A: M ? M.cer[sA] : null, acc_A: M ? M.acc[sA] : null, wer_B: M ? M.wer[sB] : null, cer_B: M ? M.cer[sB] : null, acc_B: M ? M.acc[sB] : null,
+        single: isSingle(p), ab_agreement: ab, time_A_s: runSec(rA), time_B_s: runSec(rB), time_judge_s: judgeSec(p), cost_A_usd: runCost(rA), cost_B_usd: runCost(rB), cost_judge_usd: judgeCost(p), cost_total_usd: pageCost(p) });
+    });
+  });
+  return rows;
+}
+function toCsv(rows) {
+  if (!rows.length) return '';
+  const keys = Object.keys(rows[0]), q = v => v === null || v === undefined ? '' : /[",\n;]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  return '﻿' + keys.join(',') + '\n' + rows.map(r => keys.map(k => q(typeof r[k] === 'number' && !Number.isInteger(r[k]) ? Math.round(r[k] * 1000) / 1000 : r[k])).join(',')).join('\n') + '\n';
+}
+function viewAnalysis() {
+  const rows = analysisRows(), sec = (title, note, body) => `<section class="card" style="display:flex;flex-direction:column;gap:8px"><h2>${title}</h2>${note ? `<span class="muted" style="font-size:13px">${note}</span>` : ''}${body}</section>`;
+  const tbl = (head, data, widths) => `<table style="width:100%;table-layout:fixed">${widths ? `<colgroup>${widths.map(w => `<col style="width:${w}">`).join('')}</colgroup>` : ''}<thead><tr>${head.map(h => `<th style="white-space:normal">${h}</th>`).join('')}</tr></thead><tbody>${data.length ? data.map(r => `<tr>${r.map(c => `<td style="white-space:normal">${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}" class="muted">No data yet.</td></tr>`}</tbody></table>`;
+  const docs = S.pages.filter(bothDone), finals = rows.filter(r => r.final_done).length, judged = docs.filter(p => p.judge).length;
+  const models = [...new Set(rows.flatMap(r => [r.model_A, r.model_B]))].filter(Boolean).sort();
+  const duelRows = rows.filter(r => !r.single), singles = docs.filter(isSingle).length;
+  // 1. duels
+  const duel = models.map(m => {
+    const mine = duelRows.filter(r => r.model_A === m || r.model_B === m), side = r => r.model_A === m ? 'A' : 'B';
+    const w = mine.filter(r => r.best === side(r)).length, ti = mine.filter(r => r.best === 'Equal').length;
+    const jm = mine.filter(r => r.judge_best), jw = jm.filter(r => r.judge_best === side(r)).length;
+    return [esc(m), mine.length, w, ti, mine.length - w - ti, pct(w + ti / 2, mine.length), jm.length ? pct(jw + jm.filter(r => r.judge_best === 'Equal').length / 2, jm.length) : '—'];
+  });
+  // 2. error rates by model, against the final versions
+  const byModel = m => rows.filter(r => r.final_done).flatMap(r => ['A', 'B'].filter(s => r['model_' + s] === m).map(s => ({ w: r['wer_' + s], c: r['cer_' + s], a: r['acc_' + s] })));
+  const err = models.map(m => { const v = byModel(m); return [esc(m), v.length, fmt(mean(v.map(x => x.w)), 1), fmt(mean(v.map(x => x.c)), 1), fmt(mean(v.map(x => x.a)), 1)]; });
+  // 3. by page type and language
+  const groups = [...new Set(rows.map(r => `${PAGE_TYPES[r.page_type]} · ${r.language}`))].sort();
+  const byGroup = groups.map(g => { const G = rows.filter(r => `${PAGE_TYPES[r.page_type]} · ${r.language}` === g), F = G.filter(r => r.final_done);
+    return [g, G.length, fmt(mean(F.flatMap(r => [r.wer_A, r.wer_B])), 1), fmt(mean(F.flatMap(r => [r.cer_A, r.cer_B])), 1), fmt(mean(F.flatMap(r => [r.acc_A, r.acc_B])), 1), fmt(mean(F.map(r => r.edit_rate)), 2), fmt(mean(F.map(r => r.fields_corrected)), 1)]; });
+  // 4. human contribution
+  const F = rows.filter(r => r.final_done), FT = F.filter(r => r.page_type !== 'ENV'), FE = F.filter(r => r.page_type === 'ENV');
+  const contrib = F.length ? [
+    ['Final version taken from the version chosen as better', pct(F.filter(r => r.final_from_best).length, F.filter(r => r.best !== 'Equal').length), pct(FE.filter(r => r.final_from_best).length, FE.filter(r => r.best !== 'Equal').length)],
+    ['Final version identical to the AI reading', pct(FT.filter(r => r.edit_words === 0).length, FT.length), pct(FE.filter(r => r.fields_corrected === 0).length, FE.length)],
+    ['Mean words corrected (edit distance)', fmt(mean(FT.map(r => r.edit_words)), 1), '—'],
+    ['Mean share of words corrected (edit rate)', fmt(mean(FT.map(r => r.edit_rate)), 2), '—'],
+    ['Mean fields corrected (out of 7)', '—', fmt(mean(FE.map(r => r.fields_corrected)), 1)]] : [];
+  // 5. agreement, all documents
+  const per = docs.map(p => [p, recordsOf(p)]), shared = per.filter(([, r]) => r.length >= 2).length;
+  const bestA = kAlpha(per.map(([, r]) => r.map(x => x.ev.best)), NOMINAL);
+  const cers = []; per.filter(([p]) => p.pageType !== 'ENV').forEach(([, r]) => { const f = r.filter(x => x.validation).map(x => x.validation.text); for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) { const c = cerPair(f[i], f[j]); if (c !== null) cers.push(c); } });
+  const byName = {}; per.forEach(([p, r]) => { if (p.judge) r.forEach(x => { (byName[x.name] = byName[x.name] || []).push([x.ev.best, p.judge.best]); }); });
+  const jAlpha = mean(Object.values(byName).map(u => kAlpha(u, NOMINAL))), jAll = Object.values(byName).flat();
+  const agree = [['Better version (α)', fmt(bestA), fmt(jAlpha)], ['Better version (same choice)', (() => { let s = 0, n = 0; per.forEach(([, r]) => { for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { n++; if (r[i].ev.best === r[j].ev.best) s++; } }); return pct(s, n); })(), pct(jAll.filter(([a, b]) => a === b).length, jAll.length)],
+    ['Final transcriptions (CER between people)', cers.length ? fmt(mean(cers), 1) + ' %' : '—', '—']]
+    .concat(FIELDS.map(f => [`${FIELD_LABELS[f]} (α)`, fmt(kAlpha(per.filter(([p]) => p.pageType === 'ENV').map(([, r]) => r.filter(x => x.validation).map(x => qt(x.validation.meta[f]))), NOMINAL)), '—']));
+  // 6. agreement between A and B, by pair of models (one value per document)
+  const pairKey = p => isSingle(p) ? modelName(runOf(p, 'A')) + ' only' : [modelName(runOf(p, 'A')), modelName(runOf(p, 'B'))].sort().join(' vs ');
+  const pairsAB = [...new Set(docs.filter(p => !isSingle(p)).map(pairKey))].sort().map(k => { const D = docs.filter(p => pairKey(p) === k);
+    return [esc(k), D.length, fmt(mean(D.filter(p => p.pageType !== 'ENV').map(abAgreement).map(x => x === null ? null : x * 100)), 1), fmt(mean(D.filter(p => p.pageType === 'ENV').map(abAgreement).map(x => x === null ? null : x * 100)), 1)]; });
+  // 7. costs, per document (not per evaluation)
+  const costRows = models.map(m => { const v = docs.flatMap(p => ['A', 'B'].filter(s => modelName(runOf(p, s)) === m).map(s => runCost(runOf(p, s)))).filter(x => x !== null); return [esc(m), v.length, v.length ? fmtUsd(mean(v)) : '—', v.length ? fmtUsd(v.reduce((a, x) => a + x, 0)) : '—']; });
+  const jv = docs.map(judgeCost).filter(x => x !== null && x > 0), tv = docs.map(pageCost).filter(x => x !== null);
+  const est = docs.filter(p => SLOTS.some(s => (p.runs[s] || {}).costSource === 'estimate')).length, unk = docs.filter(p => pageCost(p) === null).length;
+  if (jv.length) costRows.push(['LLM judge', jv.length + ' documents', fmtUsd(mean(jv)), fmtUsd(jv.reduce((a, x) => a + x, 0))]);
+  // 8. processing time, per document
+  const docModels = [...new Set(docs.flatMap(p => [modelName(runOf(p, 'A')), modelName(runOf(p, 'B'))]))].filter(Boolean).sort();
+  const timeRows = docModels.map(m => { const v = docs.flatMap(p => ['A', 'B'].filter(s => modelName(runOf(p, s)) === m).map(s => runSec(runOf(p, s)))).filter(x => x !== null); return [esc(m), v.length, fmtSec(mean(v)), fmtSec(v.length ? Math.max(...v) : null), fmtSec(v.length ? v.reduce((a, x) => a + x, 0) : null)]; });
+  const jt = docs.map(judgeSec).filter(x => x !== null && x > 0);
+  if (jt.length) timeRows.push(['LLM judge (both readings)', jt.length, fmtSec(mean(jt)), fmtSec(Math.max(...jt)), fmtSec(jt.reduce((a, x) => a + x, 0))]);
+  const pt = docs.map(p => { const a = runSec(runOf(p, 'A')), b = runSec(runOf(p, 'B')); return a === null && b === null ? null : (a || 0) + (b || 0) + (judgeSec(p) || 0); }).filter(x => x !== null);
+  return `<div class="row between"><h1>Analysis</h1><button class="btn primary" data-csv="1" ${rows.length ? '' : 'disabled'}>Download the data (CSV)</button></div>
+  <p class="muted" style="margin:0;font-size:13px">Computed from all documents read by two models: your evaluations and the results imported from annotators. The CSV has one row per evaluation (a document and a person), with the choice, the judge's, the final version, the error rates of A and B, the agreement between A and B and the costs, for charts and tests in a spreadsheet or R.</p>
+  <div class="grid4" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">${[['Documents', docs.length], ['Evaluations', rows.length], ['Final versions', finals], ['Judged by the LLM', judged]].map(([k, v]) => `<div class="card stat"><span class="muted">${k}</span><b>${v}</b></div>`).join('')}</div>
+  ${sec('1. Model duels', `One duel per evaluation. Win rate counts a tie as half a win. Judge column: same count with the LLM judge's choice.${singles ? ` Pages read by one model only (${singles}) are left out here, but counted in the error rates and times.` : ''}`, tbl(['Model', 'Duels', 'Wins', 'Ties', 'Losses', 'Win rate (annotators)', 'Win rate (judge)'], duel))}
+  ${sec('2. Error rates, by model', 'Against the final versions validated by people. WER and CER for contents and documents (%, lower is better); metadata accuracy for envelopes (%, higher is better).', tbl(['Model', 'Versions compared', 'Mean WER', 'Mean CER', 'Mean metadata accuracy'], err))}
+  ${sec('3. By page type and language', 'Means over both models. Edit rate: words changed in the final version, divided by the length of the version it was taken from.', tbl(['Page type · language', 'Evaluations', 'Mean WER', 'Mean CER', 'Mean metadata accuracy', 'Mean edit rate', 'Mean fields corrected'], byGroup))}
+  ${sec('4. Human contribution', 'What people changed in the AI readings. Contents and documents are counted in words, envelopes in fields.', tbl(['Measure', 'Contents and documents', 'Envelopes'], contrib, ['50%', '25%', '25%']))}
+  ${sec('5. Agreement', `Between annotators: documents done by 2 or more people (${shared} so far); Krippendorff's α (nominal) and CER between their final transcriptions (two by two, edit distance divided by the mean length). Judge: mean of the α between each person and the judge. 0.80 or more is reliable; 0.67 to 0.80 is acceptable for tentative conclusions.`, tbl(['Criterion', 'Between annotators', 'Annotators vs judge'], agree, ['50%', '25%', '25%']))}
+  ${sec('6. Agreement between A and B', 'Before any human work: share of identical words between the two models (contents and documents), or of identical fields (envelopes), in %. Low agreement means a harder page.', tbl(['Pair of models', 'Documents', 'Identical words', 'Identical fields'], pairsAB))}
+  ${sec('7. Costs', `Amounts charged by OpenRouter when available, otherwise tokens × the prices in Settings${est ? ` (estimated for ${est} document${est === 1 ? '' : 's'})` : ''}${unk ? `; ${unk} document${unk === 1 ? '' : 's'} without any price` : ''}. ${tv.length ? `Mean cost per document: <b>${fmtUsd(mean(tv))}</b> · total: <b>${fmtUsd(tv.reduce((a, x) => a + x, 0))}</b>.` : ''}`, tbl(['Item', 'Calls', 'Mean cost', 'Total'], costRows))}
+  ${sec('8. Processing time', `Time between sending the page and receiving the answer, for each model call (the judge: its two readings together). It depends on the machine and on what else runs on it. ${pt.length ? `Mean machine time per document (A + B + judge): <b>${fmtSec(mean(pt))}</b> · total: <b>${fmtSec(pt.reduce((a, x) => a + x, 0))}</b>.` : ''}`, tbl(['Model', 'Calls', 'Mean time', 'Longest', 'Total'], timeRows))}`;
+}
+
+
+/* ========== Settings ========== */
+function modelsCard() {
+  const M = S.settings.readers;
+  return `<div class="card" style="padding:0"><div style="padding:14px 16px 0"><h2>LLMs</h2></div><div class="scroll"><table style="min-width:1000px"><colgroup><col style="width:12%"><col style="width:14%"><col style="width:20%"><col style="width:16%"><col style="width:8%"><col style="width:8%"><col style="width:22%"></colgroup>
+  <thead><tr><th>Role</th><th>Provider</th><th>Model ID</th><th>API key</th><th title="Price in US dollars per million input tokens (optional)">$ / 1M in</th><th title="Price in US dollars per million output tokens (optional)">$ / 1M out</th><th>Connection</th></tr></thead><tbody>
+  ${M.map((m, i) => { const msg = S.testMsg[i] || ''; return `<tr><td title="${esc(m.role === 'Judge' && !m.modelId ? '' : familyOf(m))}">${esc(m.role)}</td>
+    <td><select data-mp="${i}" style="height:36px;width:100%">${Object.entries(PROVIDERS).map(([k, p]) => `<option value="${k}" ${m.providerType === k ? 'selected' : ''}>${p.label}</option>`).join('')}</select></td>
+    <td><input type="text" data-mv="${i}" value="${esc(m.modelId)}" placeholder="${m.providerType === 'openrouter' ? ({ Claude: 'anthropic/…', Gemini: 'google/…', Mistral: 'mistralai/…', Qwen: 'qwen/…' }[m.family] || 'provider/model (vision)') : 'model name'}" style="height:36px;width:100%"></td>
+    <td><input type="password" data-mk="${i}" value="${esc(S.keys[m.slot] || '')}" placeholder="${m.providerType === 'ollama' ? 'not needed' : PROVIDERS[m.providerType].keyOptional ? 'optional' : 'API key'}" style="height:36px;width:100%" autocomplete="off"></td>
+    <td><input type="text" data-pin="${i}" value="${esc(m.priceIn)}" placeholder="—" inputmode="decimal" style="height:36px;width:100%"></td>
+    <td><input type="text" data-pout="${i}" value="${esc(m.priceOut)}" placeholder="—" inputmode="decimal" style="height:36px;width:100%"></td>
+    <td><div style="display:flex;gap:8px;align-items:center"><button class="btn" style="height:36px;width:64px;flex:none;padding:0" data-test="${i}">Test</button><span class="result ${msg.startsWith('OK') ? 'ok' : msg && !msg.startsWith('Testing') ? 'bad' : ''}" title="${esc(S.testFull[i] || '')}" data-res="${i}">${esc(msg || 'Test result')}</span></div></td></tr>${PROVIDERS[m.providerType].keyOptional ? `<tr><td></td><td colspan="6" style="padding:0 12px 12px;white-space:normal"><div style="display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:10px"><label class="f">Server URL<input type="text" data-murl="${i}" value="${esc(m.baseUrl || '')}" placeholder="${PROVIDERS[m.providerType].url}" style="height:36px;width:100%"></label>${m.role === 'Generator' ? `<label class="f">Output<select data-mout="${i}" style="height:36px;width:100%"><option value="json" ${m.output === 'text' ? '' : 'selected'}>JSON (project prompt)</option><option value="text" ${m.output === 'text' ? 'selected' : ''}>Plain text (OCR model)</option></select></label>` : ''}</div>${m.role === 'Generator' && m.output === 'text' ? `<div style="display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:10px;margin-top:8px"><label class="f">Prompt (plain-text mode)<textarea class="mono" rows="2" data-mocr="${i}">${esc(m.ocrPrompt || OCR_PROMPT)}</textarea></label><label class="f">Max tokens<input type="text" data-mmax="${i}" value="${esc(m.maxTokens || '')}" placeholder="no limit" inputmode="numeric" style="height:36px;width:100%"></label></div>` : ''}</td></tr>` : ''}`; }).join('')}
+  </tbody></table></div>
+  <div style="display:flex;flex-direction:column;gap:10px;padding:12px 16px;border-top:1px solid var(--line)">
+    <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Generation temperature<input type="text" id="tempIn" value="${S.settings.temperature}" inputmode="decimal" style="height:36px;width:70px"></label><span class="muted">Same for both generators; logged with every version. The judge always uses 0.</span></div>
+    <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Repeat penalty (Ollama)<input type="text" id="repPenIn" value="${S.settings.repeatPenalty}" inputmode="decimal" style="height:36px;width:70px"></label><span class="muted">Generators run with Ollama only. Above 1 discourages repetition loops (1.1 is mild); 1 turns it off. Logged with every version.</span></div>
+    <div class="grid3"><label class="btn" for="llmIn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer">Load a configuration</label><input type="file" id="llmIn" accept=".json,application/json" class="sr"><button class="btn" data-llmexport="1" style="width:100%">Save this configuration</button><button class="btn" data-forgetkeys="1" style="width:100%;${S.confirmForget ? 'border-color:var(--err);color:var(--err)' : ''}">${S.confirmForget ? 'Click again to forget it' : 'Forget my configuration'}</button></div>
+    <span class="muted">A configuration file holds the four rows (provider, model ID, API key, server URL, output mode, prompt, token limit, prices), the temperature and the repeat penalty. <b>It contains your API keys in clear text: keep it private, never share it or put it on GitHub.</b></span>
+    <span class="muted">${S.keysSaved ? 'Keys saved in this browser: they stay after you close the page. Use Forget my keys on a shared computer.' : 'Keys used for this session only: they are lost when the page closes. To keep them, click Save this configuration and load the file next time. Forget my configuration deletes the keys and puts the models back to their defaults; your pages and prompt are kept.'} Keys are sent only to the model providers and written only in the configuration file, never in backups, batches or exports.</span>
+  </div></div>`;
+}
+function promptCard() {
+  const D = S.promptDraft || (S.promptDraft = Object.assign({}, promptTexts()));
+  const changed = PROMPT_FIELDS.some(([k]) => D[k] !== promptTexts()[k]);
+  const isDefault = PROMPT_FIELDS.every(([k]) => promptTexts()[k] === DEFAULT_PROMPT[k]);
+  const hist = S.settings.prompt.history;
+  return `<details class="card" ${S.promptOpen ? 'open' : ''} id="promptBox"><summary><h2 style="display:inline">Prompt</h2> <span class="chip">${promptVersion()}</span> <span class="muted" id="promptState">${isDefault ? 'default' : 'edited'}${changed ? ' · unsaved changes' : ''}</span></summary>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+    <span class="muted" style="font-size:13px">Same prompt for both generators. Each saved change creates a new version; every page keeps the version number and the exact text it was sent. Calibrate on a few pages, then keep one version for the whole corpus.</span>
+    <span class="muted">Variables: ${PROMPT_VARS.map(v => '<code>{' + v + '}</code>').join(' ')}</span>
+    ${PROMPT_FIELDS.map(([k, label, rows]) => `<label class="f">${esc(label)}<textarea class="mono" data-pf="${k}" rows="${rows}">${esc(D[k])}</textarea></label>`).join('')}
+    <div class="row"><span class="slot" style="flex:1 1 200px">${S.promptErr ? `<span class="err">${esc(S.promptErr)}</span>` : ''}</span>
+      <button class="btn primary" data-psave="1" ${changed ? '' : 'disabled'}>Save as new version</button>
+      <button class="btn" data-pdiscard="1" ${changed ? '' : 'disabled'}>Discard changes</button>
+      <button class="btn" data-preset="1" ${isDefault && !changed ? 'disabled' : ''}>Back to default</button></div>
+    <span class="muted" style="min-height:16px">${hist.length ? 'History: ' + hist.map(h => `${h.version} (${h.date.slice(0, 10)})`).join(' · ') : ''}</span></div></details>`;
+}
+function viewSettings() {
+  const where = { indexeddb: 'this browser (IndexedDB)', local: 'this browser (localStorage; images in memory only)', memory: 'memory only: data is lost when the page closes' }[STORAGE];
+  return `<h1>Settings</h1><p class="muted" style="margin:0;font-size:13px">${isAdmin() ? 'Installation, models, prompt and data.' : 'Installation and data.'}</p>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Installation</h2><div class="grid3">
+    <label class="f">Role<select id="roleSel"><option value="admin" ${isAdmin() ? 'selected' : ''}>Administrator</option><option value="annotator" ${isAdmin() ? '' : 'selected'}>Annotator</option></select><span class="muted">${isAdmin() ? 'Runs the LLMs, sends batches, collects results.' : 'Reviews and validates the pages of the batches received.'}</span></label>
+    <label class="f">${isAdmin() ? 'Administrator' : 'Annotator'} pseudonym<input type="text" id="pseudonym" value="${esc(S.settings.pseudonym)}" placeholder="${isAdmin() ? 'admin-01' : 'annotator-01'}"></label><label class="f">Corpus language<select id="corpusLang" ${isAdmin() ? '' : 'disabled'}>${Object.entries(LANGS).map(([k, l]) => `<option value="${k}" ${S.settings.corpusLang === k ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="muted">${isAdmin() ? 'One installation per language: language of the new pages and of the header.' : 'Set by the batch you import.'}</span></label></div></div>
+  ${isAdmin() ? modelsCard() + promptCard() : ''}
+  <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Data</h2>
+    <span class="muted" style="font-size:13px">Saved automatically in ${where}. Save a backup regularly: clearing the browser's data deletes it. Backups include the page images, never the API keys.</span>
+    <div class="row"><button class="btn" data-backup="1">Save a backup (JSON)</button>
+      <label class="btn" for="restoreIn" style="display:inline-flex;align-items:center;cursor:pointer">Restore a backup</label><input type="file" id="restoreIn" accept=".json,application/json" class="sr">
+      <button class="btn" data-wipe="1" style="min-width:250px;${S.confirmWipe ? 'border-color:var(--err);color:var(--err)' : ''}">${S.confirmWipe ? 'Click again to delete everything' : 'Delete all data'}</button></div></div>`;
+}
+
+/* ========== Guide: rules only ========== */
+function viewGuide() {
+  const sec = (title, body) => `<section class="card" style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.6"><h2>${title}</h2>${body}</section>`;
+  const tbl = (head, rows, widths) => `<table><colgroup>${widths.map(w => `<col style="width:${w}">`).join('')}</colgroup><thead><tr>${head.map(h => `<th style="white-space:normal">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="vertical-align:top;white-space:normal;overflow:visible">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const sw = (bg, bd) => `<span class="swatch" style="background:${bg};border:1px solid ${bd}"></span>`;
+  return `<h1>Guide</h1>
+  <p class="muted" style="margin:0;font-size:13px">Rules for building the gold standard of the Larzac internment camp correspondence (1961-1962), in Arabic and French.</p>
+  ${sec('How a page goes through', `<ul style="margin:0;padding-left:20px">
+    <li><b>Home</b> shows where you stand: validated pages, pages to evaluate, pages to adapt.</li>
+    <li><b>Corpus</b>: the administrator imports the images and checks the page type, language, folder and letter. Two of the three generators, drawn in rotation, each read the page with the same prompt: they become versions <b>A</b> and <b>B</b>. If only one generator is ready, or if you choose one model in the Model pair list, the page gets version A only and version B is shown as absent; it goes through Evaluate and Adapt as usual, without the LLM judge. Annotators import the batch file sent by the administrator. The administrator can also import a batch of pages already read by the models outside the interface (script <code>1_extract_info_from_files_to_scribe_ui.py</code>), with the same <b>Import a batch</b> button: the pages are then evaluated here like the others.</li>
+    <li><b>Evaluate</b>: the manuscript is in the middle, between versions A and B. Words (or fields) that differ between A and B are highlighted. Compare both with the manuscript, then choose the version closer to it (A, Equal or B); the reason is optional. <b>Validate evaluation</b> locks your choice.</li>
+    <li><b>Adapt</b>: versions A and B become editable, with the manuscript in the middle. The version you chose is marked <b>Final</b>; correct it directly, copy and paste between A and B as you like, or click <b>Use as final</b> on the other one. <b>Restore original</b> brings back the AI reading; the AI readings are always kept for the analysis. Then <b>Validate version A (or B) for corpus</b>: this step is required to finish the page. If you leave Adapt before validating, the page waits in Home as To adapt.</li>
+    <li>Nothing is ever accepted automatically. Each page is validated by a person.</li></ul>`)}
+  ${sec('Page types', tbl(['Type', 'What it is', 'What you validate'], [
+    ['<b>Envelope</b> (ENV)', 'Front or back of an envelope: names, addresses, postmarks, stamps.', 'The metadata fields only.'],
+    ['<b>Content</b> (CONT)', 'A handwritten page of the letter itself.', 'The full transcription only.'],
+    ['<b>Document</b> (DOC)', 'An administrative document attached to the letter.', 'The full transcription only.']], ['18%', '47%', '35%']) +
+    `<p style="margin:0">File names follow <code>L{n}_{ENV|CONT|DOC}_{n}</code> (for example <code>L169_ENV_1.jpg</code>): the letter ID and page type are then filled in automatically. Correct them if the file name is wrong.</p>`)}
+  ${sec('Transcription rules', `<ul style="margin:0;padding-left:20px">
+    <li>Transcribe <b>word for word</b> what is written, in the natural reading order, in the script of the original.</li>
+    <li>Keep the original spelling, mistakes, abbreviations and punctuation. Do not correct, modernise or translate.</li>
+    <li>Capitalisation stays as in the manuscript: the metadata rules below do not apply to the transcription.</li>
+    <li>Keep the line breaks of the manuscript where you can: they are kept in the full export.</li>
+    <li>A word you cannot read: leave it out and write <code>[…]</code> in its place.</li>
+    <li>Arabic is shown right to left; check the direction of mixed passages (numbers, French words) against the image.</li></ul>`)}
+  ${sec('Metadata rules (envelopes)', tbl(['Field', 'Where to find it', 'Rule'], [
+    ['Sender, Recipient', 'Names written on the envelope.', 'First letter of each name in capitals, the rest in lower case: <i>Mohamed Ali</i>.'],
+    ['Sending place, Receiving place', 'Addresses, postmarks.', 'Same capitalisation: <i>Larzac</i>.'],
+    ['Date sent', 'Postmark.', 'Format YYYY-MM-DD: <i>1961-08-03</i>.'],
+    ['Date received', 'Reception stamp, usually on the back.', 'Format YYYY-MM-DD.'],
+    ['Inmate ID', 'Administrative stamp or registration number.', 'As written.']], ['22%', '33%', '45%']) +
+    `<p style="margin:0">A field that is absent or illegible stays <b>empty</b>. Never guess a value.</p>`)}
+  ${sec('Comparing A and B', `<ul style="margin:0;padding-left:20px">
+    <li>A highlighted word is not in the other version (capitals and extra spaces are ignored). Look at the manuscript there first; but a word both versions share can still be wrong.</li>
+    <li>Envelopes: a highlighted field was read differently by A and B; hover it to see the other version's value.</li>
+    <li><b>Better version</b>: the one closer to the manuscript, all errors counted (missing, added or wrong words; names, places, dates, numbers). Choose <b>Equal</b> only if neither is closer.</li>
+    <li><b>Final version</b>: correct until it matches the manuscript exactly. Do not keep a word because both models read it.</li>
+    <li><b>Your choice and the LLM judge's</b>: for the administrator, the band under the columns shows your better version next to the LLM judge's. The judge sees the image and both versions, twice, in both orders; "order-dependent" means its two readings disagreed. Annotators see neither the model names nor the judge. Nothing to answer.</li></ul>`)}
+  ${sec('Roles and batches', `<ul style="margin:0;padding-left:20px">
+    <li><b>Administrator</b>: imports the images, runs the generators and the LLM judge, groups pages into batches (B1, B2…) and sends the batch files. Imports the annotators' results files.</li>
+    <li><b>Annotator</b>: imports a batch in Corpus, evaluates and adapts each document as usual, then clicks <b>Export my results</b> and sends the file back. No model or key needed; model names and the LLM judge stay hidden.</li>
+    <li>To measure agreement between annotators, at least two annotators validate the same batch, without consulting each other.</li></ul>`)}
+  ${sec('Measures', tbl(['Measure', 'Definition'], [
+    ['WER', 'Word error rate of an AI reading: word-level edit distance to the validated text, divided by the number of words in the validated text (%).'],
+    ['CER', 'Character error rate: the same at character level, on the raw text (%).'],
+    ['Metadata accuracy', 'Envelopes: share of the fields filled in the validated version that the AI read identically (capitals and spaces ignored).'],
+    ['Agreement between annotators', 'On shared batches: Krippendorff\'s α (nominal) on the better version; CER between final transcriptions, two by two (edit distance divided by the mean length); Krippendorff\'s α (nominal) on each metadata field. Also: each person against the LLM judge, on the better version.']], ['24%', '76%']))}`;
+}
+
+/* ========== Render ========== */
+function render() {
+  renderNav();
+  const v = { home: viewHome, corpus: viewCorpus, evaluate: viewEvaluate, adapt: viewAdapt, settings: viewSettings, guide: viewGuide, analysis: isAdmin() ? viewAnalysis : viewHome }[S.view] || viewHome;
+  $('view').innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${S.settings.roleChosen ? v() : viewWelcome()}</div>`;
+  afterRender(); save();
+}
+
+/* ========== Events ========== */
+document.addEventListener('click', e => {
+  const el = e.target.closest('button');
+  if (S.confirmDel !== null && !(el && el.dataset.del)) { S.confirmDel = null; if (!el) { render(); return; } } /* any other click cancels "Delete?" */
+  if (S.confirmWipe && !(el && el.dataset.wipe)) { S.confirmWipe = false; if (!el) { render(); return; } }
+  if (S.confirmForget && !(el && el.dataset.forgetkeys)) { S.confirmForget = false; if (!el) { render(); return; } }
+  if (!el) return;
+  const d = el.dataset;
+  if (el.id === 'brand') { Object.assign(S, uiDefaults()); render(); window.scrollTo(0, 0); return; }
+  if (d.pickrole) { S.settings.role = d.pickrole; S.err = ''; render(); return; }
+  if (d.start) {
+    if (!S.settings.pseudonym.trim()) { S.err = 'Enter a pseudonym first.'; render(); return; }
+    S.settings.roleChosen = true; go(isAdmin() ? 'home' : 'corpus'); persist(); return;
+  }
+  if (d.go) { go(d.go, { toast: '' }); return; }
+  if (d.sort) { const [t, k] = d.sort.split(':'), o = sortOf(t); S.sorts[t] = o.key === k ? { key: k, dir: -o.dir } : { key: k, dir: 1 }; render(); return; }
+  if (d.hsort) { const o = S.homeSort || { key: 'added', dir: -1 }; S.homeSort = o.key === d.hsort ? { key: d.hsort, dir: -o.dir } : { key: d.hsort, dir: d.hsort === 'added' ? -1 : 1 }; render(); return; }
+  if (d.htab) { S.homeTab = S.homeTab === d.htab ? 'all' : d.htab; render(); return; }
+  if (d.open) { S.current = +d.open; go(d.to, { toast: '' }); return; }
+  if (d.transcribe) {
+    const ok = S.newPages.filter(n => n.status === 'ready'); if (!ok.length) return;
+    const made = ok.map(n => {
+      S.seq += 1;
+      const p = { id: S.seq, uid: `${S.settings.installId}-${S.seq}`, created: new Date().toISOString(), filename: n.filename, pageType: n.pageType, language: n.language,
+        folderId: n.folderId.trim(), letterId: n.letterId.trim(), pageNum: n.pageNum, imageSize: { api: [n.img.api.w, n.img.api.h], view: [n.img.view.w, n.img.view.h] },
+        status: 'transcribing', runs: {}, batch: null, pair: pickPair(S.pair), ev: { best: null, why: '' } };
+      p.prompt = buildPrompt(p);
+      putImage(p.uid, { api: n.img.api, view: n.img.view });
+      S.pages.push(p); return p;
+    });
+    S.newPages = S.newPages.filter(n => n.status !== 'ready');
+    S.toast = ''; render();
+    made.forEach(p => transcribePage(p)); return;
+  }
+  if (d.closenew) { S.newPages = []; render(); return; }
+  if (d.unnp) { S.newPages = S.newPages.filter(n => n.key !== +d.unnp); render(); return; }
+  if (d.retry) {
+    const [id, slot] = d.retry.split(':'), p = S.pages.find(x => x.id === +id);
+    if (p && ['failed', 'nokey'].includes((p.runs[slot] || {}).status)) transcribePage(p, [slot]); return;
+  }
+  if (d.zoom !== undefined) { const z = +d.zoom; if (z === 0) { VIEW.x = VIEW.y = 0; setZoom(1); } else setZoom(VIEW.z + z * 0.5); return; }
+  if (d.best && cur() && cur().status === 'to-evaluate' && !(isSingle(cur()) && d.best !== 'A')) { cur().ev.best = d.best; S.err = ''; render(); return; }
+  if (d.validateEval) {
+    const p = cur(); if (!p || p.status !== 'to-evaluate') return;
+    if (!p.ev.best) { S.err = 'Choose the better version first.'; render(); return; }
+    p.status = 'adapting'; p.ev.validatedAt = new Date().toISOString(); p.ev.by = S.settings.pseudonym.trim(); p.edit = null; ensureEdits(p); go('adapt', { toast: '' }); return;
+  }
+  if (d.final) { const p = cur(); if (!p || p.status !== 'adapting' || (isSingle(p) && d.final === 'B')) return; ensureEdits(p); p.finalSide = d.final; S.yourErr = ''; render(); return; }
+  if (d.restoreside) {
+    const p = cur(); if (!p || p.status !== 'adapting') return; const r = runOf(p, d.restoreside).parsed;
+    ensureEdits(p)[d.restoreside] = { text: r.transcription || '', meta: Object.fromEntries(FIELDS.map(f => [f, r[f] || ''])) }; render(); return;
+  }
+  if (d.corpus) {
+    const p = cur(); if (!p || p.status !== 'adapting') return; ensureEdits(p);
+    if (!p.finalSide) { S.yourErr = 'Choose the final version first: click Use as final above A or B.'; render(); return; }
+    if (p.pageType !== 'ENV' && !p.edit[p.finalSide].text.trim() && !S.confirmEmpty) { S.confirmEmpty = true; S.yourErr = 'The final version is empty. Click again to validate an empty page.'; render(); return; }
+    S.confirmEmpty = false; validatePage(p); save();
+    const m = p.validation.metrics, sum = p.pair.map(s => p.pageType === 'ENV' ? (m.acc[s] !== null ? `${p.runs[s].family} ${m.acc[s]} %` : '') : (m.wer[s] !== null ? `${p.runs[s].family} WER ${m.wer[s]} %` : '')).filter(Boolean).join(', ');
+    nextAfter(`${pageName(p)} added to the gold standard${isAdmin() && sum ? ' · ' + sum : ''}.`); return;
+  }
+  if (d.reopen) { const p = S.pages.find(x => x.id === +d.reopen); if (!p || !p.validation) return; p.status = 'adapting'; p.finalSide = p.validation.finalSide; p.edit = p.edit || ensureEdits(p); p.edit[p.finalSide] = { text: p.validation.text, meta: Object.assign({}, p.validation.meta) }; render(); return; }
+  if (d.runjudge) { judgeMissing().forEach(p => { delete S.judgeErr[p.id]; queueJudge(p); }); render(); return; }
+  if (d.mkbatch) {
+    const unb = S.pages.filter(p => !p.batch && bothDone(p)); if (!unb.length) return;
+    S.settings.batchSeq += 1; const b = 'B' + S.settings.batchSeq; unb.forEach(p => { p.batch = b; });
+    S.toast = `Batch ${b} created with ${unb.length} document${unb.length === 1 ? '' : 's'}.`; render(); return;
+  }
+  if (d.bexport) { batchFile(d.bexport).then(f => download(`risala-scribe-batch-${d.bexport}-${stamp()}.json`, JSON.stringify(f), 'application/json')); return; }
+  if (d.exportres) {
+    if (!S.settings.pseudonym.trim()) { S.toast = 'Set your annotator pseudonym in Settings first.'; render(); return; }
+    const rf = resultsFile(); if (!rf.results.length) { S.toast = 'No evaluated document to export yet.'; render(); return; }
+    download(`risala-scribe-results-${S.settings.pseudonym.trim().replace(/[^\w-]+/g, '_')}-${stamp()}.json`, JSON.stringify(rf, null, 1), 'application/json'); return;
+  }
+  if (d.csv) { download(`risala-scribe-analysis-${stamp()}.csv`, toCsv(analysisRows()), 'text/csv'); return; }
+  if (d.tsv) { download(`risala-scribe-manuel-${stamp()}.tsv`, tsvExport(), 'text/tab-separated-values;charset=utf-8'); return; }
+  if (d.jsonl) { download(`risala-scribe-corpus-${stamp()}.jsonl`, jsonlExport(), 'application/x-ndjson'); return; }
+  if (d.del) {
+    const id = +d.del;
+    if (S.confirmDel !== id) { S.confirmDel = id; render(); return; }
+    const p = S.pages.find(x => x.id === id); if (p) deleteImage(p.uid);
+    S.pages = S.pages.filter(x => x.id !== id); S.confirmDel = null; if (S.current === id) S.current = null; render(); return;
+  }
+  if (d.psave) { const v = savePrompt(S.promptDraft); if (v) S.toast = `Prompt saved as ${v}.`; S.promptOpen = true; render(); return; }
+  if (d.pdiscard) { S.promptDraft = null; S.promptErr = ''; S.promptOpen = true; render(); return; }
+  if (d.preset) { S.promptDraft = Object.assign({}, DEFAULT_PROMPT); S.promptErr = ''; S.promptOpen = true; render(); return; }
+  if (d.llmexport) { download(`risala-scribe-configuration-${stamp()}.json`, JSON.stringify(llmSetFile(), null, 2), 'application/json'); return; }
+  if (d.savekeys) { S.keysSaved = true; saveKeys(); S.toast = 'Keys saved in this browser.'; render(); return; }
+  if (d.forgetkeys) {
+    if (!S.confirmForget) { S.confirmForget = true; render(); return; }
+    /* Keys, the four model rows, the temperature and the repeat penalty go back to their defaults. Pages and prompt are kept. */
+    S.confirmForget = false; S.keysSaved = false; S.keys = {}; try { localStorage.removeItem(LS_KEYS); } catch (err) { /* nothing stored */ }
+    S.settings.readers = []; delete S.settings.temperature; delete S.settings.repeatPenalty; S.settings = fixSettings(S.settings);
+    S.testMsg = {}; S.testFull = {}; save(); S.toast = 'Configuration forgotten: keys deleted from this browser, models back to their defaults. Your pages and prompt are kept.'; render(); return;
+  }
+  if (d.backup) { backupData().then(b => download(`risala-scribe-backup-${stamp()}.json`, JSON.stringify(b), 'application/json')); return; }
+  if (d.wipe) {
+    if (!S.confirmWipe) { S.confirmWipe = true; render(); return; }
+    S.confirmWipe = false;
+    clearAll().catch(() => {}).finally(() => { S.pages = []; S.seq = 0; S.current = null; S.toast = 'All data deleted.'; persist(); render(); });
+    return;
+  }
+  if (d.test !== undefined) {
+    const i = +d.test, m = S.settings.readers[i];
+    S.testMsg[i] = 'Testing…'; S.testFull[i] = ''; render();
+    fillPrices(i).then(() => { if (S.view === 'settings') { const a = document.querySelector(`[data-pin="${i}"]`), b = document.querySelector(`[data-pout="${i}"]`); if (a && document.activeElement !== a) a.value = m.priceIn; if (b && document.activeElement !== b) b.value = m.priceOut; } });
+    callModel(m, 'Reply with the single word written in this image, and nothing else.', testImage(), { temperature: 0, maxTokens: 1000 })
+      .then(r => { S.testMsg[i] = `OK · ${(r.latencyMs / 1000).toFixed(1)} s`; S.testFull[i] = `OK · ${r.latencyMs} ms · ${r.returnedModel} · answer: ${r.text.slice(0, 40)} · ${r.tokens.in} in / ${r.tokens.out} out tokens${typeof r.charged === 'number' ? ' · charged $' + r.charged.toFixed(6) : ''}`; })
+      .catch(err => { S.testMsg[i] = shortError(err.message); S.testFull[i] = err.message; })
+      .finally(() => { if (S.view === 'settings') render(); });
+    return;
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === 'pseudonym') { S.settings.pseudonym = t.value; S.err = ''; renderNav(); save(); return; }
+  if (t.id === 'why') { const p = cur(); if (p && p.status === 'to-evaluate') { p.ev.why = t.value; save(); } return; }
+  if (d.edit || d.meta) {
+    const p = cur(); if (!p || p.status !== 'adapting') return; const E = ensureEdits(p);
+    let v; if (d.edit) { v = d.edit; E[v].text = t.value; } else { const [side, f] = d.meta.split(':'); v = side; E[v].meta[f] = t.value; }
+    S.confirmEmpty = false;
+    const rb = document.querySelector(`[data-restoreside="${v}"]`); if (rb) rb.disabled = !sideChanged(p, v);
+    save(); return;
+  }
+  if (d.np && t.tagName === 'INPUT') { const n = S.newPages.find(x => x.key === +d.np); if (n) n[d.npf] = t.value; return; }
+  if (d.mv !== undefined) { const m = S.settings.readers[+d.mv]; m.modelId = t.value.trim();
+    if (m.priceAuto) { m.priceIn = m.priceOut = ''; m.priceAuto = false; document.querySelectorAll(`[data-pin="${d.mv}"],[data-pout="${d.mv}"]`).forEach(x => { x.value = ''; }); } save(); return; }
+  if (d.mocr !== undefined) { S.settings.readers[+d.mocr].ocrPrompt = t.value; save(); return; }
+  if (d.mmax !== undefined) { S.settings.readers[+d.mmax].maxTokens = t.value.trim(); save(); return; }
+  if (d.murl !== undefined) { S.settings.readers[+d.murl].baseUrl = t.value.trim(); save(); return; }
+  if (d.mk !== undefined) { S.keys[S.settings.readers[+d.mk].slot] = t.value; saveKeys(); return; }
+  if (t.id === 'repPenIn') { const v = parseFloat(t.value.replace(',', '.')); if (!isNaN(v) && v >= 1 && v <= 2) { S.settings.repeatPenalty = v; save(); } return; }
+  if (t.id === 'tempIn') { const v = parseFloat(t.value.replace(',', '.')); if (!isNaN(v) && v >= 0 && v <= 2) { S.settings.temperature = v; save(); } return; }
+  if (d.pin !== undefined) { Object.assign(S.settings.readers[+d.pin], { priceIn: t.value.trim(), priceAuto: false }); save(); return; }
+  if (d.pout !== undefined) { Object.assign(S.settings.readers[+d.pout], { priceOut: t.value.trim(), priceAuto: false }); save(); return; }
+  if (d.pf) {
+    S.promptDraft[d.pf] = t.value; S.promptErr = '';
+    const changed = PROMPT_FIELDS.some(([k]) => S.promptDraft[k] !== promptTexts()[k]);
+    document.querySelectorAll('[data-psave],[data-pdiscard]').forEach(b => { b.disabled = !changed; });
+    const isDefault = PROMPT_FIELDS.every(([k]) => promptTexts()[k] === DEFAULT_PROMPT[k]);
+    $('promptState').textContent = (isDefault ? 'default' : 'edited') + (changed ? ' · unsaved changes' : '');
+    document.querySelector('[data-preset]').disabled = isDefault && !changed; return;
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.mp !== undefined) { const m = S.settings.readers[+d.mp]; m.providerType = t.value; if (m.priceAuto) { m.priceIn = m.priceOut = ''; m.priceAuto = false; } delete S.testMsg[+d.mp]; render(); return; }
+  if (d.mout !== undefined) { S.settings.readers[+d.mout].output = t.value; save(); render(); return; }
+  if (t.id === 'pairSel') { S.pair = t.value; return; }
+  if (d.np && t.tagName === 'SELECT') { const n = S.newPages.find(x => x.key === +d.np); if (n) n[d.npf] = t.value; return; }
+  if ((t.id === 'batchIn' || t.id === 'resultsIn') && t.files.length) {
+    const files = [...t.files], isBatch = t.id === 'batchIn'; let total = 0, bad = 0;
+    (async () => {
+      for (const f of files) {
+        try { const data = JSON.parse(await f.text());
+          if (data.app !== APP || data.kind !== (isBatch ? 'batch' : 'results')) throw new Error('wrong file');
+          total += isBatch ? await importBatch(data) : importResults(data); }
+        catch (err) { bad++; }
+      }
+      S.toast = (isBatch ? `${total} new document${total === 1 ? '' : 's'} imported.` : `Results imported for ${total} document${total === 1 ? '' : 's'}.`) + (bad ? ` ${bad} file${bad === 1 ? ' is' : 's are'} not a Risala-Scribe ${isBatch ? 'batch' : 'results'} file.` : '');
+      await persist(); render();
+    })();
+    t.value = ''; return;
+  }
+  if (t.id === 'llmIn' && t.files[0]) {
+    const f = t.files[0]; t.value = '';
+    f.text().then(txt => { try { const n = applyLlmSet(JSON.parse(txt)); save(); S.toast = `Configuration loaded from ${f.name}: ${n} row${n === 1 ? '' : 's'}. Click Test on each row.`; } catch (err) { S.toast = 'This file is not a configuration: ' + err.message; } render(); });
+    return;
+  }
+  if (t.id === 'fileIn' && t.files.length) { addFiles(t.files); t.value = ''; return; }
+  if (t.id === 'corpusLang') { S.settings.corpusLang = t.value; S.newPages.forEach(n => { n.language = t.value; }); render(); return; }
+  if (t.id === 'roleSel') { S.settings.role = t.value; render(); return; }
+  if (t.id === 'restoreIn' && t.files[0]) {
+    const r = new FileReader();
+    r.onload = async () => {
+      try {
+        const data = JSON.parse(String(r.result)); if (data.app !== APP || !Array.isArray(data.pages)) throw new Error('not a backup');
+        await clearAll().catch(() => {});
+        await applyData(data); S.settings.roleChosen = true;
+        for (const [uid, img] of Object.entries(data.images || {})) await putImage(uid, img);
+        Object.assign(S, uiDefaults()); S.view = 'settings'; S.toast = `Backup restored: ${S.pages.length} page${S.pages.length === 1 ? '' : 's'}.`; await persist();
+      } catch (err) { S.toast = 'This file is not a Risala-Scribe backup.'; }
+      render();
+    };
+    r.readAsText(t.files[0]); t.value = ''; return;
+  }
+});
+/* Drag and drop on the drop zone (and anywhere on the page while in Corpus, so a missed drop does not open the image). */
+document.addEventListener('dragover', e => { if (S.view !== 'corpus' || !isAdmin()) return; e.preventDefault(); document.body.style.outline = '3px dashed var(--accent)'; document.body.style.outlineOffset = '-6px'; });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.style.outline = ''; });
+document.addEventListener('drop', e => { document.body.style.outline = ''; if (S.view !== 'corpus' || !isAdmin()) return; e.preventDefault(); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+/* On close, the IndexedDB write may not finish: the drafts being edited are also copied synchronously to localStorage (small). */
+const LS_DRAFTS = 'htr-obtic-drafts';
+window.addEventListener('pagehide', () => {
+  clearTimeout(saveTimer);
+  try { const d = {}; S.pages.forEach(p => { if (p.status === 'adapting' && p.edit) d[p.uid] = { edit: p.edit, finalSide: p.finalSide }; }); if (Object.keys(d).length) localStorage.setItem(LS_DRAFTS, JSON.stringify(d)); else localStorage.removeItem(LS_DRAFTS); } catch (e) { /* no localStorage */ }
+  persist();
+});
+document.addEventListener('toggle', e => { if (e.target.id === 'promptBox') S.promptOpen = e.target.open; }, true);
+boot();
+</script>
+</body>
+</html>

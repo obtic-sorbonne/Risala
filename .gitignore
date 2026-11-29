@@ -1,0 +1,26 @@
+# Secrets
+.env
+*.key
+
+# Real corpus data: never published (sensitive personal data)
+input/*
+!input/README.md
+output/*
+!output/lettres_ar_demo.json
+*.xlsx
+*.jsonl
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+
+# Model configurations may contain API keys
+*configuration*.json
+llm-*.json
+
+# System
+*.lnk
+__pycache__/
+.DS_Store
+Thumbs.db
